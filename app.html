@@ -1203,7 +1203,7 @@ async function liveOnboard(){const o=S.ob;const L=t();
 
 /* ---- auth form ---- */
 const TELDOM="@sallpro.com";
-function telNorm(v){let d=String(v||"").replace(/\D/g,"");if(d.startsWith("00212"))d=d.slice(5);else if(d.startsWith("212"))d=d.slice(3);else if(d.startsWith("0"))d=d.slice(1);return /^[5-7]\d{8}$/.test(d)?"212"+d:null}
+function telNorm(v){let d=String(v||"").replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/\D/g,"");if(d.startsWith("00212"))d=d.slice(5);else if(d.startsWith("212"))d=d.slice(3);else if(d.startsWith("0"))d=d.slice(1);return /^[5-8]\d{8}$/.test(d)?"212"+d:null}
 function idToMail(v){v=String(v||"").trim();if(/^\S+@\S+\.\S+$/.test(v))return v.toLowerCase();const p=telNorm(v);return p?"tel"+p+TELDOM:null}
 function showId(e){const m=/^tel212(\d{9})@/.exec(e||"");return m?"0"+m[1]:(e||"")}
 function waHelp(msg){return `https://wa.me/${SALAPRO_WA}?text=${encodeURIComponent(msg)}`}
@@ -1226,6 +1226,7 @@ function vAuth(){const L=t(),up=AUTHMODE==="signup";
  ${up?"":`<button class="btn btn-sm" style="margin-top:8px;border:0;background:none;color:var(--p,#0c8f61);padding:4px 0" type="button" data-act="forgot">${L.forgot}</button>`}
  <button class="btn" style="width:100%;margin-top:8px" type="button" data-act="authmode">${up?L.haveAcc:L.noAcc}</button>
  ${helpBox()}<div class="row-end" style="margin-top:14px"><button class="btn btn-sm" type="button" data-act="demo">${L.demo}</button>${langSw()}</div></form></div>`}
+document.addEventListener("input",e=>{const id=e.target&&e.target.id;if(id==="au-e"||id==="au-p"){const o=document.getElementById("au-err");if(o&&o.style.color!=="var(--ok)")o.textContent=""}});
 async function authSubmit(){const L=t(),out=document.getElementById("au-err");
  if(AUTHMODE==="forgot"){const raw=document.getElementById("au-e").value.trim(),em=idToMail(raw);S.lastEmail=raw;
   if(!em){out.textContent=L.badId;return}
