@@ -619,13 +619,19 @@ async function cardPNG(m){const W=1012,H=638,cv=document.createElement("canvas")
  c.fillStyle="#6b8696";c.font="700 26px "+F;c.fillText("N° "+memNo(m),tx,H-46);c.textAlign="right";c.fillText("Saison "+season(),W-44,H-46);c.textAlign="left";
  c.restore();c.strokeStyle="#cfdde6";c.lineWidth=3;rr(c,1.5,1.5,W-3,H-3,40);c.stroke();
  return await new Promise(ok=>cv.toBlob(ok,"image/png"))}
+const CARDP={};
+function preCard(m){try{CARDP[m.id]=cardPNG(m)}catch(e){}}
+const canShareFiles=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"])],"x.png",{type:"image/png"})]}))}catch(e){return false}};
 async function sendCard(m){const ml=S.setup.msgLang||"both",club=S.setup.club||"";
  const fr=`Bonjour, voici la carte d'adhérent de ${m.name} – ${club}, saison ${season()}.`,ar=`السلام عليكم، هذه بطاقة المنخرط الخاصة بـ ${m.name} – ${club}، موسم ${season()}.`;
- const text=ml==="ar"?ar:ml==="fr"?fr:ar+"\n"+fr;
- const blob=await cardPNG(m),file=new File([blob],"carte-"+m.name.replace(/[^\w\u0600-\u06FF]+/g,"-")+".png",{type:"image/png"});
- if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text});return}catch(e){if(e&&e.name==="AbortError")return}}
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
- typeof toast==="function"&&toast(t().cardDl);setTimeout(()=>window.open("https://wa.me/"+waNum(recip(m))+"?text="+encodeURIComponent(text),"_blank"),600)}
+ const text=ml==="ar"?ar:ml==="fr"?fr:ar+"\n"+fr,wa="https://wa.me/"+waNum(recip(m))+"?text="+encodeURIComponent(text);
+ const share=canShareFiles();let w=null;
+ if(!share){try{w=window.open("about:blank","_blank")}catch(e){}}
+ const blob=await (CARDP[m.id]||cardPNG(m)),file=new File([blob],"carte-"+m.name.replace(/[^\w\u0600-\u06FF]+/g,"-")+".png",{type:"image/png"});
+ if(share){try{await navigator.share({files:[file],text});return}catch(e){if(e&&e.name==="AbortError")return}}
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+ typeof toast==="function"&&toast(t().cardDl);
+ if(w&&!w.closed){w.location.href=wa}else setTimeout(()=>{const x=window.open(wa,"_blank");if(!x)location.href=wa},700)}
 function printCards(list){const L=t(),club=esc(S.setup.club||"");
  const card=m=>{const sp=SP[m.sport];return `<div class="c"><div class="band">${S.setup.logo?`<img src="${S.setup.logo}" style="height:7mm;width:7mm;object-fit:contain;background:#fff;border-radius:1.5mm;padding:.4mm;flex:none">`:""}<b style="flex:1">${club}</b><span>Carte d'adhérent · بطاقة المنخرط</span></div>
   <div class="in"><div class="ph">${m.photo?`<img src="${m.photo}">`:`<i>${ini(m.name)}</i>`}</div><div class="tx"><div class="nm">${esc(m.name)}</div>
@@ -1062,7 +1068,7 @@ function openCard(id){const L=t(),m=S.data.members.find(x=>x.id===id);if(!m)retu
   <h4>${L.hist}</h4>${hist.length?hist.map(p=>`<div class="pc-h"><span class="num">${fmt(p.date)}</span><span>${tl[p.type||"cot"]}</span><b class="num">${p.amount} ${L.dh}</b></div>`).join(""):`<p class="note">—</p>`}
   <a class="btn btn-g" style="width:100%;margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${waNum(coachPhone())}">${ic.wa} ${L.contactClub}</a></div></div>
  <div class="modal-f"><span class="note" style="margin-inline-end:auto">${L.cardNote}</span><button class="btn btn-sm btn-g" data-act="sendcard" data-id="${m.id}">🪪 ${L.sendCard}</button><button class="btn btn-sm" data-act="mcard" data-id="${m.id}">${L.memCard}</button><button class="btn btn-sm" data-act="copy" data-v="${cardURL(m)}">${L.copyL}</button></div></div>`;
- ov.addEventListener("click",e=>{if(e.target===ov)ov.remove()});document.body.appendChild(ov)}
+ ov.addEventListener("click",e=>{if(e.target===ov)ov.remove()});document.body.appendChild(ov);preCard(m)}
 const coachPhone=()=>S.setup.phone||"0600000000";
 
 
