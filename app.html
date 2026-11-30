@@ -378,7 +378,8 @@ function regCustom(key){const name=key.slice(2);if(!SP[key])SP[key]={ic:"🏅",g
 function addCustomSport(name){const key="c:"+name.trim().slice(0,40);regCustom(key);return key}
 const BELTS=[{fr:"Blanche",ar:"أبيض",en:"White",c:"#f4f4f4"},{fr:"Jaune",ar:"أصفر",en:"Yellow",c:"#f5cf1d"},{fr:"Orange",ar:"برتقالي",en:"Orange",c:"#f08a1c"},{fr:"Verte",ar:"أخضر",en:"Green",c:"#2aa34a"},{fr:"Bleue",ar:"أزرق",en:"Blue",c:"#2f5bff"},{fr:"Rouge",ar:"أحمر",en:"Red",c:"#d62d2d"},{fr:"Noire",ar:"أسود",en:"Black",c:"#111"}];
 const WEIGHT=U(["-45 kg","-54 kg","-63 kg","-71 kg","-80 kg","+80 kg"]);
-const PLANS=[{fr:"Mensuel",ar:"شهري",en:"Monthly"},{fr:"3 mois",ar:"3 أشهر",en:"3 months"},{fr:"Annuel",ar:"سنوي",en:"Yearly"}];
+const PLANS=[{fr:"Mensuel",ar:"شهري",en:"Monthly"},{fr:"Trimestriel (3 mois)",ar:"كل 3 أشهر",en:"Quarterly (3 months)"},{fr:"Annuel",ar:"سنوي",en:"Yearly"},{fr:"Semestriel (6 mois)",ar:"كل 6 أشهر",en:"Half-yearly (6 months)"}];
+const PERS=[PLANS[0],PLANS[1],PLANS[3],PLANS[2]],PERM=[1,3,6,12];
 const TPL={
  belt:{fr:["Échauffement 10 min","Étirements","Techniques de pied","Poomsae / Kata","Combat","Retour au calme"],ar:["إحماء 10 دقائق","تمديد","تقنيات الأرجل","بومسي / كاتا","نزال","تهدئة"],en:["Warm-up 10 min","Stretching","Kicking drills","Poomsae / Kata","Sparring","Cool-down"]},
  weight:{fr:["Corde à sauter","Shadow boxing","Pattes d'ours","Sac","Gainage"],ar:["نط الحبل","ملاكمة الظل","وسادات المدرب","الكيس","تمارين البطن"],en:["Jump rope","Shadow boxing","Pad work","Heavy bag","Core"]},
@@ -541,7 +542,7 @@ const partSum=m=>{const ps=S.data.payments.map((p,i)=>({p,i})).filter(x=>x.p.mid
 const resteOf=m=>{const ps=partSum(m);return ps>0?Math.max(0,(+m.fee||0)-ps):0};
 const METH=[["cash",{fr:"Espèces",ar:"نقداً",en:"Cash"}],["vir",{fr:"Virement",ar:"تحويل",en:"Transfer"}],["card",{fr:"Carte",ar:"بطاقة",en:"Card"}],["other",{fr:"Autre",ar:"أخرى",en:"Other"}]];
 const methName=k=>{const x=METH.find(y=>y[0]===k);return x?lab(x[1]):""};
-const nMonths=m=>SP[m.sport]?.kind==="plan"?[1,3,12][m.formule||0]:1;
+const nMonths=m=>SP[m.sport]?.kind==="plan"?([1,3,12,6][m.formule||0]||1):(PERM[m.per||0]||1);
 const dueOf=m=>{const lp=lastPay(m.id);if(!lp)return m.joined||TODAY;let d=lp.date;for(let i=0;i<nMonths(m);i++)d=plusMonth(d);return d};
 const ADULT=["Seniors","Adultes","Juniors","Compétition","Hommes","Femmes"];
 const ageOf=b=>{if(!b)return null;const d=new Date(b);if(isNaN(d))return null;const n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a};
@@ -654,7 +655,7 @@ function detail(m){const sp=SP[m.sport];if(!sp)return"—";
   if(sp.kind==="belt"){const b=BELTS[m.belt]||BELTS[0];return `<span class="belt" style="background:${b.c}"></span> ${lab(b)}`}
   if(sp.kind==="pos")return lab(sp.pos[m.pos]||sp.pos[0]);
   if(sp.kind==="weight")return lab(WEIGHT[m.weight]||WEIGHT[0]);
-  if(sp.kind==="level")return lab(NIV[m.formule]||NIV[0]);
+  if(sp.kind==="level")return lab(NIV[m.formule]||NIV[0])+(m.per?" · "+lab(PERS[m.per]):"");
   return lab(PLANS[m.formule]||PLANS[0]);}
 const catName=(sid,k)=>lab((SP[sid]?.cats||[])[k]);
 function toast(x){const el=document.createElement("div");el.className="toast";el.textContent=x;document.body.appendChild(el);setTimeout(()=>el.remove(),2200)}
@@ -882,8 +883,9 @@ function dynFields(sid,m){const L=t(),sp=SP[sid];let det="";
  if(sp.kind==="belt")det=`<div class="fld"><label for="m-belt">${L.belt}</label><select id="m-belt">${opt(BELTS,m.belt)}</select></div>`;
  if(sp.kind==="pos")det=`<div class="fld"><label for="m-pos">${L.pos}</label><select id="m-pos">${opt(sp.pos,m.pos)}</select></div>`;
  if(sp.kind==="weight")det=`<div class="fld"><label for="m-weight">${L.weight}</label><select id="m-weight">${opt(WEIGHT,m.weight)}</select></div>`;
- if(sp.kind==="plan")det=`<div class="fld"><label for="m-formule">${L.formule}</label><select id="m-formule">${opt(PLANS,m.formule)}</select></div>`;
+ if(sp.kind==="plan")det=`<div class="fld"><label for="m-formule">${L.formule}</label><select id="m-formule">${[0,1,3,2].map(i=>`<option value="${i}" ${+m.formule===i?"selected":""}>${lab(PLANS[i])}</option>`).join("")}</select></div>`;
  if(sp.kind==="level")det=`<div class="fld"><label for="m-formule">${L.level}</label><select id="m-formule">${opt(NIV,m.formule)}</select></div>`;
+ if(sp.kind!=="plan")det+=`<div class="fld"><label for="m-per">${L.formule}</label><select id="m-per">${opt(PERS,m.per||0)}</select></div>`;
  return `<div class="fld"><label for="m-cat">${L.cat}</label><select id="m-cat">${opt(sp.cats,m.cat)}</select></div>${det}`}
 const sportOpts=(sel,cls)=>S.setup.sports.filter(k=>!cls||!SP[k].open).map(s=>`<option value="${s}" ${sel===s?"selected":""}>${lab(SP[s].name)}</option>`).join("");
 const coachOpts=sel=>S.data.coachs.map(c=>`<option value="${c.id}" ${sel===c.id?"selected":""}>${esc(c.name)}${SP[c.sport]?" · "+lab(SP[c.sport].name):""}</option>`).join("");
@@ -904,7 +906,7 @@ function openStudent(id){const L=t();const m=S.data.members.find(x=>x.id===id)||
  <div class="fld"${isCoach()?' style="display:none"':""}><label for="m-insp">${L.insPaid}</label><input id="m-insp" type="date" value="${m.ins?minusYear(m.ins):""}"><p class="note" id="m-insv" style="margin:4px 0 0"></p></div>
  <div class="fld"${isCoach()?' style="display:none"':""}><label for="m-regp">${L.regPaid}</label><input id="m-regp" type="date" value="${m.reg?minusYear(m.reg):""}"><p class="note" id="m-regv" style="margin:4px 0 0"></p></div>`,
  (v,ov)=>{if(!v("name")){ov.querySelector("#m-err").textContent=L.name+" ?";return false}
-  const d={name:v("name"),photo:PHOTO,birth:v("birth")||"",parent:v("parent"),phone:v("phone"),coach:isCoach()?S.staffId:isSalle()?v("coach"):S.data.coachs[0].id,sport:v("sport"),cat:+v("cat")||0,belt:+(v("belt")||0),pos:+(v("pos")||0),weight:+(v("weight")||0),formule:+(v("formule")||0),fee:+v("fee")||0,joined:v("joined")||m.joined||TODAY,ins:v("insp")?plusYear(v("insp")):"",reg:v("regp")?plusYear(v("regp")):""};
+  const d={name:v("name"),photo:PHOTO,birth:v("birth")||"",parent:v("parent"),phone:v("phone"),coach:isCoach()?S.staffId:isSalle()?v("coach"):S.data.coachs[0].id,sport:v("sport"),cat:+v("cat")||0,belt:+(v("belt")||0),pos:+(v("pos")||0),weight:+(v("weight")||0),formule:+(v("formule")||0),per:+(v("per")||0),fee:+v("fee")||0,joined:v("joined")||m.joined||TODAY,ins:v("insp")?plusYear(v("insp")):"",reg:v("regp")?plusYear(v("regp")):""};
   if(id)Object.assign(S.data.members.find(x=>x.id===id),d);else S.data.members.unshift({id:uid(),frozen:false,joined:TODAY,...d})},id?["del-st",id]:null);
  PHOTO=m.photo||"";const phBox=ov.querySelector("#m-ph"),phDel=ov.querySelector("#m-phdel");
  ov.querySelector("#m-photo").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{PHOTO=await shrinkPhoto(f);phBox.innerHTML=avH({photo:PHOTO,name:""},64);phDel.style.display=""}catch(err){alert("Photo illisible")}});
@@ -1118,7 +1120,7 @@ let PHOTO="";let AUTHMODE=/type=recovery/.test(location.hash)?"reset":/signup/.t
 function rowsNow(){const c=S.clubId,d=S.data,st=S.setup;
  const R={clubs:[{id:c,name:st.club,role_type:st.role,sports:st.sports,default_fee:+st.fee||0,ins_fee:+st.insFee||0,reg_fee:+st.regFee||0,msg_lang:st.msgLang||"both",auto_cot:!!st.autoRules?.cot,auto_ins:!!st.autoRules?.ins,auto_reg:!!st.autoRules?.reg,owner_phone:st.phone||null,whatsapp:st.phone||null,city:st.city||null,address:st.addr||null,...(S.hasLogo?{logo:st.logo||null}:{}),last_active_at:new Date().toISOString()}],
   staff:d.coachs.map(x=>({id:x.id,club_id:c,name:x.name,sport:x.sport})),
-  students:d.members.map(m=>({id:m.id,club_id:c,coach_id:m.coach||null,name:m.name,...(S.hasBD?{birth_date:m.birth||null}:{}),...(S.hasPh?{photo:m.photo||null}:{}),phone:m.phone||null,parent_phone:m.parent||null,sport:m.sport,category:+m.cat||0,belt:+m.belt||0,position:+m.pos||0,weight:+m.weight||0,formula:+m.formule||0,fee:+m.fee||0,insurance_until:m.ins||null,membership_until:m.reg||null,frozen:!!m.frozen,joined_on:m.joined||TODAY})),
+  students:d.members.map(m=>({id:m.id,club_id:c,coach_id:m.coach||null,name:m.name,...(S.hasBD?{birth_date:m.birth||null}:{}),...(S.hasPh?{photo:m.photo||null}:{}),phone:m.phone||null,parent_phone:m.parent||null,sport:m.sport,category:+m.cat||0,belt:+m.belt||0,position:+m.pos||0,weight:+m.weight||0,formula:+m.formule||0,...(S.hasPer?{period:+m.per||0}:{}),fee:+m.fee||0,insurance_until:m.ins||null,membership_until:m.reg||null,frozen:!!m.frozen,joined_on:m.joined||TODAY})),
   sessions:d.sessions.map(x=>({id:x.id,club_id:c,coach_id:x.coach||null,sport:x.sport,category:+x.cat||0,weekday:+x.day,starts_at:x.start,ends_at:x.end})),
   payments:d.payments.map(p=>({id:p.id,club_id:c,student_id:p.mid,type:p.type||"cot",amount:+p.amount||0,paid_on:p.date,...(S.hasPx?{method:p.meth||null,partial:!!p.part}:{})})),
   session_plans:Object.entries(d.plans||{}).filter(([k])=>d.sessions.some(x=>x.id===k.split("|")[1])).flatMap(([k,items])=>{const [day,sid]=k.split("|");return items.map((i,n)=>({id:i.id,club_id:c,session_id:sid,day,label:i.t,done:!!i.done,position:n}))}),
@@ -1155,6 +1157,7 @@ async function pull(){const c=S.clubId;
  try{const pp=await sb.from("students").select("photo").limit(1);S.hasPh=!pp.error}catch(e){S.hasPh=false}
  try{const pa=await sb.from("attendance").select("id").limit(1);S.hasAtt=!pa.error}catch(e){S.hasAtt=false}
  try{const px=await sb.from("payments").select("method,partial").limit(1);S.hasPx=!px.error}catch(e){S.hasPx=false}
+ try{const pr=await sb.from("students").select("period").limit(1);S.hasPer=!pr.error}catch(e){S.hasPer=false}
  const q=tb=>sb.from(tb).select("*").eq("club_id",c);
  const [cl,st,stu,ses,pay,pl,ld,req]=await Promise.all([sb.from("clubs").select("*").eq("id",c).single(),q("staff"),q("students"),q("sessions"),q("payments"),q("session_plans"),q("leads"),sb.from("activation_requests").select("*").eq("club_id",c).eq("status","pending").order("created_at",{ascending:false}).limit(1)]);
  for(const r of [cl,st,stu,ses,pay,pl,ld]) if(r.error)throw r.error;
@@ -1167,7 +1170,7 @@ async function pull(){const c=S.clubId;
   request:(req.data&&req.data[0])?{status:"pending",plan:req.data[0].plan,per:req.data[0].period==="year"?"y":"m",amount:req.data[0].amount,method:req.data[0].method==="virement"?"vir":"cash",date:req.data[0].created_at.slice(0,10),receipt:prevReq&&prevReq.receipt||null}:null};
  const plans={};(pl.data||[]).sort((a,b)=>a.position-b.position).forEach(p=>{const key=p.day+"|"+p.session_id;(plans[key]=plans[key]||[]).push({id:p.id,t:p.label,done:p.done})});
  S.data={coachs:(st.data||[]).map(x=>({id:x.id,name:x.name,sport:x.sport,owner:x.role==="owner",login:!!x.user_id,tel:x.phone||""})),
-  members:(stu.data||[]).map(m=>({id:m.id,name:m.name,birth:m.birth_date||"",photo:m.photo||"",phone:m.phone||"",parent:m.parent_phone||"",coach:m.coach_id,sport:m.sport,cat:m.category,belt:m.belt,pos:m.position,weight:m.weight,formule:m.formula,fee:m.fee,ins:m.insurance_until||"",reg:m.membership_until||"",frozen:m.frozen,joined:m.joined_on,ptoken:m.ptoken||""})),
+  members:(stu.data||[]).map(m=>({id:m.id,name:m.name,birth:m.birth_date||"",photo:m.photo||"",phone:m.phone||"",parent:m.parent_phone||"",coach:m.coach_id,sport:m.sport,cat:m.category,belt:m.belt,pos:m.position,weight:m.weight,formule:m.formula,per:S.hasPer?(+m.period||0):((S.data&&S.data.members||[]).find(x=>x.id===m.id)?.per||0),fee:m.fee,ins:m.insurance_until||"",reg:m.membership_until||"",frozen:m.frozen,joined:m.joined_on,ptoken:m.ptoken||""})),
   sessions:(ses.data||[]).map(x=>({id:x.id,day:x.weekday,start:String(x.starts_at).slice(0,5),end:String(x.ends_at).slice(0,5),coach:x.coach_id,sport:x.sport,cat:x.category})),
   payments:(pay.data||[]).map(p=>({id:p.id,mid:p.student_id,type:p.type,date:p.paid_on,amount:p.amount,meth:p.method||"",part:!!p.partial})),
   plans,att,leads:(ld.data||[]).map(l=>({id:l.id,name:l.name,phone:l.phone||"",sport:l.sport,stage:l.stage}))};
