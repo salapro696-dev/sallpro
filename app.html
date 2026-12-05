@@ -1113,7 +1113,7 @@ const SALAPRO_WA="212695179817";
 const BILL={plan:null,per:"m",method:"vir",file:null,fileName:""};
 const PRICES={coach:{m:299,y:299},salle:{m:299,y:299}};
 const TRIAL_DAYS=3;
-function subState(){const st=S.setup;if(st.paidUntil&&st.paidUntil>=TODAY)return{k:"paid",d:diffDays(st.paidUntil,TODAY)};if(st.request&&st.request.status==="pending")return{k:"pending"};if(S.mode==="live"){if(!st.createdAt)return{k:"expired"};const end=plusDays(String(st.createdAt).slice(0,10),TRIAL_DAYS),d=diffDays(end,TODAY);return d>=0?{k:"trial",d,end}:{k:"expired"}}const d=diffDays(st.trialEnds||TODAY,TODAY);return d>=0?{k:"trial",d}:{k:"expired"}}
+function subState(){const st=S.setup;if(st.paidUntil&&st.paidUntil>=TODAY)return{k:"paid",d:diffDays(st.paidUntil,TODAY)};if(st.request&&st.request.status==="pending")return{k:"pending"};if(S.mode==="live"){const end=st.trialEnds?String(st.trialEnds).slice(0,10):st.createdAt?plusDays(String(st.createdAt).slice(0,10),TRIAL_DAYS):null;if(!end)return{k:"expired"};const d=diffDays(end,TODAY);return d>=0?{k:"trial",d,end}:{k:"expired"}}const d=diffDays(st.trialEnds||TODAY,TODAY);return d>=0?{k:"trial",d}:{k:"expired"}}
 function subBadge(){const L=t(),x=subState();const map={trial:["p-sky",S.mode==="demo"?"Démo":L.trialL+" · J-"+x.d],pending:["p-sky",L.pendingSub],paid:["p-ok",L.activeL],expired:["p-bad",L.expiredL]};return `<button class="pill ${map[x.k][0]}" style="border:0;cursor:pointer" data-tab="billing">${map[x.k][1]}</button>`}
 function tBilling(){const L=t(),st=S.setup,x=subState();BILL.plan=st.role==="coach"?"coach":"salle";BILL.per="y";
  const price=PRICES[BILL.plan][BILL.per];
