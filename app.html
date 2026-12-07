@@ -824,7 +824,7 @@ function tAuto(){const L=t(),A=S.setup.autoRules,{past,fut}=messages();
  const rule=(k,title,sub)=>`<div class="rule"><div class="rule-h"><b>${title}</b><label class="sw"><input type="checkbox" data-rule="${k}" ${A[k]?"checked":""} aria-label="${title}"><span></span></label></div><p>${sub}</p></div>`;
  const ml=S.setup.msgLang||"both";
  return `<p style="margin:0 0 14px;max-width:70ch">${L.autoIntro}</p>
- <div class="panel" style="padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><b>${L.msgLangL}</b><div class="seg">${[["ar","العربية"],["fr","Français"],["both",L.both]].map(x=>`<button data-ml="${x[0]}" class="${ml===x[0]?"on":""}">${x[1]}</button>`).join("")}</div><span class="note">${L.msgLangS}</span></div>
+ <div class="panel" style="padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><b>${L.msgLangL}</b><div class="seg">${[["ar","العربية"],["fr","Français"],["both",L.both]].map(x=>`<button data-ml="${x[0]}" class="${ml===x[0]?"on":""}">${x[1]}</button>`).join("")}</div><span class="note">${L.msgLangS}</span></div>${waPanel()}
  <div class="rules">${rule("cot",L.rCot,L.rCotS)}${rule("ins",L.rIns,L.rInsS)}${rule("reg",L.rReg,L.rRegS)}</div>
  <div class="grid2 eq"><div class="panel"><h3>${L.sent} <span class="pill p-ok num">${past.length}</span></h3>${past.length?past.slice(0,25).map(x=>mRow(x,true)).join(""):`<div class="empty">${L.noMsg}</div>`}</div>
  <div class="panel"><h3>${L.sched} <span class="pill p-sky num">${fut.length}</span></h3>${fut.length?fut.slice(0,25).map(x=>mRow(x,false)).join(""):`<div class="empty">${L.noMsg}</div>`}</div></div>
@@ -872,6 +872,7 @@ function tSettings(){const L=t(),st=S.setup;
  if(isCoach())return `<div class="set">${locked()?`<div class="panel" style="border-color:var(--bad)"><p class="note" style="margin:0;color:var(--bad);font-weight:700">${L.cvLocked}</p></div>`:""}
  <div class="panel"><h3>${esc(st.club)}</h3><p class="note" style="margin:0">${L.cvYou} : <b>${esc(st.you||"")}</b> · ${esc(showId(S.user))}</p><p class="note" style="margin:8px 0 0">${L.cvNote}</p></div>
  <div class="panel"><h3>${L.setLang}</h3><div class="seg">${[["fr","Français"],["ar","العربية"],["en","English"]].map(x=>`<button data-lang="${x[0]}" class="${S.lang===x[0]?"on":""}">${x[1]}</button>`).join("")}</div></div>
+ ${waPanel()}
  <div class="panel"><h3>${L.setTheme}</h3><div class="seg">${[["light",L.light],["dark",L.dark],["auto",L.auto]].map(x=>`<button data-themeset="${x[0]}" class="${S.theme===x[0]?"on":""}">${x[1]}</button>`).join("")}</div></div>
  <div class="panel"><div class="acts"><button class="btn" data-act="logout">${L.logout}</button></div></div></div>`;
  return `<div class="set">
@@ -890,6 +891,7 @@ function tSettings(){const L=t(),st=S.setup;
  <div class="add" style="margin-top:10px"><select id="sp-add" style="flex:1"><option value="">+ ${L.spAdd}</option>${Object.keys(GROUPS).map(g=>{const ks=Object.keys(SP).filter(k=>SP[k].group===g&&!st.sports.includes(k));return ks.length?`<optgroup label="${lab(GROUPS[g])}">${ks.map(k=>`<option value="${k}">${esc(lab(SP[k].name))}</option>`).join("")}</optgroup>`:""}).join("")}</select></div></div>
  <div class="panel"><h3>${L.pinT}</h3><p class="note" style="margin:0 0 6px">${L.pinS}</p><div class="add"><input id="s-pin" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="••••" value="" aria-label="${L.pinT}" style="max-width:140px;letter-spacing:6px;font-weight:800"><button class="btn btn-sm btn-p" data-act="set-pin">${S.pin?L.pinChange:L.pinSet}</button>${S.pin?`<button class="btn btn-sm" data-act="del-pin">${L.pinDel}</button>`:""}</div>${S.pin?`<p class="note" style="color:var(--ok);font-weight:700;margin:8px 0 0">✓ ${L.pinOn}</p>`:""}</div>
  <div class="panel"><h3>${L.setLang}</h3><div class="seg">${[["fr","Français"],["ar","العربية"],["en","English"]].map(x=>`<button data-lang="${x[0]}" class="${S.lang===x[0]?"on":""}">${x[1]}</button>`).join("")}</div></div>
+ ${waPanel()}
  <div class="panel"><h3>${L.setTheme}</h3><div class="seg">${[["light",L.light],["dark",L.dark],["auto",L.auto]].map(x=>`<button data-themeset="${x[0]}" class="${S.theme===x[0]?"on":""}">${x[1]}</button>`).join("")}</div></div>
  <div class="panel"><p class="note" style="margin-top:0">${S.mode==="live"?L.liveNote:L.demoNote}</p><div class="acts" style="flex-wrap:wrap"><a class="btn" href="${SITE}" target="_blank" rel="noopener">${L.site}</a>${S.mode==="live"?"":`<button class="btn" data-act="reset">${L.reset}</button>`}<button class="btn" data-act="logout">${L.logout}</button></div></div></div>`}
 
@@ -1249,6 +1251,17 @@ const TELDOM="@sallpro.com";
 function telNorm(v){let d=String(v||"").replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/\D/g,"");if(d.startsWith("00212"))d=d.slice(5);else if(d.startsWith("212"))d=d.slice(3);else if(d.startsWith("0"))d=d.slice(1);return /^[5-8]\d{8}$/.test(d)?"212"+d:null}
 function idToMail(v){v=String(v||"").trim();if(/^\S+@\S+\.\S+$/.test(v))return v.toLowerCase();const p=telNorm(v);return p?"tel"+p+TELDOM:null}
 function showId(e){const m=/^tel212(\d{9})@/.exec(e||"");return m?"0"+m[1]:(e||"")}
+/* WhatsApp app choice (Android): normal vs Business */
+const WAK="sp_waApp",isAnd=/Android/i.test(navigator.userAgent);
+function waApp(){try{return localStorage.getItem(WAK)||"auto"}catch(e){return "auto"}}
+function waPanel(){if(!isAnd)return "";const v=waApp(),T={fr:["📱 Ouvrir avec","Automatique","WhatsApp normal","WhatsApp Business","Choisissez l'application WhatsApp qui s'ouvre quand vous envoyez un message."],ar:["📱 فتح بـ","تلقائي","واتساب العادي","واتساب بيزنس","اختر تطبيق واتساب اللي يتفتح ملي كتصيفط ميساج."],en:["📱 Open with","Automatic","WhatsApp","WhatsApp Business","Choose which WhatsApp app opens when you send a message."]}[S.lang]||[];
+ return `<div class="panel" style="padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><b>${T[0]}</b><div class="seg">${[["auto",T[1]],["wa",T[2]],["w4b",T[3]]].map(x=>`<button type="button" data-waapp="${x[0]}" class="${v===x[0]?"on":""}">${x[1]}</button>`).join("")}</div><span class="note">${T[4]}</span></div>`}
+function waIntent(u){const v=waApp();if(!isAnd||v==="auto")return null;let x;try{x=new URL(u)}catch(e){return null}if(x.hostname!=="wa.me"&&x.hostname!=="api.whatsapp.com")return null;
+ const ph=x.hostname==="wa.me"?x.pathname.replace(/\D/g,""):(x.searchParams.get("phone")||""),tx=x.searchParams.get("text")||"";
+ return "intent://send/?"+(ph?"phone="+ph+"&":"")+"text="+encodeURIComponent(tx)+"#Intent;scheme=whatsapp;package="+(v==="w4b"?"com.whatsapp.w4b":"com.whatsapp")+";S.browser_fallback_url="+encodeURIComponent(u)+";end"}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-waapp]");if(b){try{localStorage.setItem(WAK,b.dataset.waapp)}catch(_){}document.querySelectorAll("[data-waapp]").forEach(x=>x.classList.toggle("on",x===b));return}
+ const a=e.target.closest('a[href^="https://wa.me/"],a[href^="https://api.whatsapp.com/"]');if(!a)return;const it=waIntent(a.href);if(it){e.preventDefault();e.stopPropagation();location.href=it}},true);
+(()=>{const o=window.open;window.open=function(u,...r){const it=typeof u==="string"&&waIntent(u);if(it){location.href=it;return window}return o.call(window,u,...r)}})();
 function waHelp(msg){return `https://wa.me/${SALAPRO_WA}?text=${encodeURIComponent(msg)}`}
 function vAuth(){const L=t(),up=AUTHMODE==="signup";
  if(AUTHMODE==="forgot"||AUTHMODE==="reset"){const fg=AUTHMODE==="forgot";return `<div class="auth"><form class="card" id="authF" novalidate>
