@@ -22,24 +22,21 @@ p.s{color:var(--mut);margin:0 0 22px}
 .tabs button.on{background:var(--ac);color:var(--dk)}
 .v{display:none;margin:0 auto;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 30px 70px #0008}
 .v.on{display:block}.v video{display:block;width:100%;height:auto}
-#tel{max-width:360px}#pc{max-width:900px}
+#tel{max-width:380px}#pc{max-width:900px}
 .b{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:14px;font-weight:700;font-size:18px;max-width:420px;margin:12px auto 0}
 .go{background:var(--ac);color:var(--dk);margin-top:26px}.wa{background:#25d366;color:#fff}
 </style></head><body>
 <header><a class="logo" href="/"><img src="/icon.svg" alt=""><span>Sall<b>Pro</b></span></a></header>
 <main>
 <h1>كيفاش تخدم بـ SallPro</h1>
-<p class="s">فيديو قصير، أقل من دقيقة ونص. اختار التيليفون ولا الحاسوب.</p>
-<div class="tabs"><button data-v="tel" class="on">📱 التيليفون</button><button data-v="pc">💻 الحاسوب</button></div>
-<div class="v on" id="tel"><video src="/tuto-telephone.mp4" poster="/tuto-telephone.jpg" controls playsinline preload="metadata"></video></div>
-<div class="v" id="pc"><video src="/tuto-pc.mp4" poster="/tuto-pc.jpg" controls playsinline preload="metadata"></video></div>
+<p class="s">فيديو قصير، دقيقة و17 ثانية: كلشي من التسجيل حتى للخلاص والواتساب.</p>
+<div class="v on" id="tel"><video src="/tuto-kamel.mp4" poster="/tuto-kamel.jpg" controls playsinline preload="metadata"></video></div>
 <a class="b go" href="/app">دخل للتطبيق</a>
 <a class="b wa" target="_blank" rel="noopener" href="https://wa.me/212695179817?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%84%D9%89%20SallPro">عندك سؤال؟ واتساب</a>
 </main>
 <script>
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
  document.querySelectorAll(".v").forEach(v=>{const on=v.id===b.dataset.v;v.classList.toggle("on",on);if(!on)v.querySelector("video").pause()})});
-if(/Windows|Macintosh|X11/.test(navigator.userAgent)&&!/Mobi/.test(navigator.userAgent))document.querySelector('[data-v=pc]').click();
 document.querySelectorAll("video").forEach(v=>v.addEventListener("play",()=>{try{fbq('track','ViewContent',{content_name:'tuto-'+v.parentNode.id})}catch(e){}},{once:true}));
 </script>
 </body></html>
