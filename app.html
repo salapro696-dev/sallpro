@@ -582,7 +582,7 @@ function helpBox(){const L=t(),st=S.setup||{},ob=S.ob||{};const info=[st.club||o
  return `<div class="helpbox" style="margin-top:16px;padding:14px;border-radius:14px;background:#fff7dc;border:1.5px solid #f5d36b;color:#3b3220"><b style="display:block;margin-bottom:10px">🙋 ${L.helpT}</b><a href="/tuto" target="_blank" rel="noopener" class="btn" style="width:100%;justify-content:center;background:#0b2530;color:#fff;border-color:#0b2530;margin-bottom:8px">▶ ${L.helpVid}</a><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" style="flex:1;min-width:120px;justify-content:center;background:#fff;color:#0b2530;border-color:#e5d6a6" href="tel:+${SALAPRO_WA}">📞 ${L.helpCall}</a><a class="btn btn-g" style="flex:1;min-width:120px;justify-content:center" target="_blank" rel="noopener" href="https://wa.me/${SALAPRO_WA}?text=${encodeURIComponent(msg)}">${ic.wa} WhatsApp</a></div></div>`}
 const sessMembers=s=>S.data.members.filter(m=>m.coach===s.coach&&m.sport===s.sport&&sessCats(s).includes(+m.cat)&&!m.frozen);
 function attOf(mid){const out=[];Object.entries(S.data.att||{}).forEach(([k,v])=>{if(v[mid])out.push({day:k.split("|")[0],s:v[mid].s})});return out.sort((a,b)=>b.day.localeCompare(a.day))}
-function absMsg(m,s){const ml=S.setup.msgLang||"both",club=S.setup.club||"",n=m.name.split(" ")[0],sp=lab(SP[s.sport].name);
+function absMsg(m,s){const ml=S.setup.msgLang||"both",club=S.setup.club||"",n=m.name.split(" ")[0],sp=lab(SP[s.sport].name);const ct=(S.setup.tpl||{}).abs;if(ct&&ct.trim())return tplFill(ct,{nom:n,heure:s.start,sport:sp,club})+(cardURL(m)?"\n\n"+cardURL(m):"");
  const ar=`السلام عليكم، نخبركم أن ${n} لم يحضر اليوم حصة ${s.start} (${sp}). ${club}`,fr=`Bonjour, nous vous informons que ${n} était absent(e) aujourd'hui à la séance de ${s.start} (${sp}). ${club}`;
  const link=cardURL(m)?"\n\n"+(ml==="ar"?"متابعة الحضور: ":ml==="fr"?"Suivi des présences : ":"متابعة الحضور / Suivi : ")+cardURL(m):"";
  return (ml==="ar"?ar:ml==="fr"?fr:ar+"\n\n"+fr)+link}
@@ -671,7 +671,7 @@ const PERW={fr:{3:"trimestre",6:"semestre",12:"année"},ar:{3:"3 أشهر",6:"6 
 const feeTxt=(m,lg)=>{const k=nMonths(m),w=(PERW[lg]||PERW.fr)[k];return m.fee+(lg==="ar"?" درهم":lg==="en"?" MAD":" DH")+(w?" / "+w:"")};
 const MT=(lg,type,m,date)=>(isSelf(m)?T[lg].mA:T[lg].m)[type](m.name.split(" ")[0],fmt(date),feeTxt(m,lg),S.setup.club);
 const cardURL=m=>m.ptoken?"sallpro.com/parent?k="+m.ptoken:"";
-const msgText=(type,m,date)=>{const ml=S.setup.msgLang||"both";const link=cardURL(m)?"\n\n"+(ml==="ar"?"فيشتك: ":ml==="fr"?"Votre fiche : ":"فيشتك / Votre fiche : ")+cardURL(m):"";return (ml==="both"?MT("ar",type,m,date)+"\n\n"+MT("fr",type,m,date):MT(ml,type,m,date))+link};
+const msgText=(type,m,date)=>{const ml=S.setup.msgLang||"both";const ct=(S.setup.tpl||{})[type];if(ct&&ct.trim()){const lk=cardURL(m)?"\n\n"+cardURL(m):"";return tplFill(ct,{nom:m.name.split(" ")[0],date:fmt(date),montant:feeTxt(m,ml==="fr"?"fr":"ar"),club:S.setup.club||""})+lk}const link=cardURL(m)?"\n\n"+(ml==="ar"?"فيشتك: ":ml==="fr"?"Votre fiche : ":"فيشتك / Votre fiche : ")+cardURL(m):"";return (ml==="both"?MT("ar",type,m,date)+"\n\n"+MT("fr",type,m,date):MT(ml,type,m,date))+link};
 const waLink=(m,text)=>"https://wa.me/"+waNum(recip(m))+"?text="+encodeURIComponent(text||msgText(stage(m)==="late"?"late":"due",m,dueOf(m)));
 function insState(d){if(!d)return null;const x=diffDays(d,TODAY);if(x<0)return["p-bad",t().insExp];if(x<=30)return["p-warn",t().insSoon];return["p-ok",t().insOk]}
 function detail(m){const sp=SP[m.sport];if(!sp)return"—";
@@ -824,7 +824,7 @@ function tAuto(){const L=t(),A=S.setup.autoRules,{past,fut}=messages();
  const rule=(k,title,sub)=>`<div class="rule"><div class="rule-h"><b>${title}</b><label class="sw"><input type="checkbox" data-rule="${k}" ${A[k]?"checked":""} aria-label="${title}"><span></span></label></div><p>${sub}</p></div>`;
  const ml=S.setup.msgLang||"both";
  return `<p style="margin:0 0 14px;max-width:70ch">${L.autoIntro}</p>
- <div class="panel" style="padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><b>${L.msgLangL}</b><div class="seg">${[["ar","العربية"],["fr","Français"],["both",L.both]].map(x=>`<button data-ml="${x[0]}" class="${ml===x[0]?"on":""}">${x[1]}</button>`).join("")}</div><span class="note">${L.msgLangS}</span></div>${waPanel()}
+ <div class="panel" style="padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><b>${L.msgLangL}</b><div class="seg">${[["ar","العربية"],["fr","Français"],["both",L.both]].map(x=>`<button data-ml="${x[0]}" class="${ml===x[0]?"on":""}">${x[1]}</button>`).join("")}</div><span class="note">${L.msgLangS}</span></div>${tplPanel()}${waPanel()}
  <div class="rules">${rule("cot",L.rCot,L.rCotS)}${rule("ins",L.rIns,L.rInsS)}${rule("reg",L.rReg,L.rRegS)}</div>
  <div class="grid2 eq"><div class="panel"><h3>${L.sent} <span class="pill p-ok num">${past.length}</span></h3>${past.length?past.slice(0,25).map(x=>mRow(x,true)).join(""):`<div class="empty">${L.noMsg}</div>`}</div>
  <div class="panel"><h3>${L.sched} <span class="pill p-sky num">${fut.length}</span></h3>${fut.length?fut.slice(0,25).map(x=>mRow(x,false)).join(""):`<div class="empty">${L.noMsg}</div>`}</div></div>
@@ -1153,7 +1153,7 @@ let PHOTO="";let AUTHMODE=/type=recovery/.test(location.hash)?"reset":/signup/.t
 
 /* ---- local state -> table rows ---- */
 function rowsNow(){const c=S.clubId,d=S.data,st=S.setup;
- const R={clubs:[{id:c,name:st.club,role_type:st.role,sports:st.sports,default_fee:+st.fee||0,ins_fee:+st.insFee||0,reg_fee:+st.regFee||0,msg_lang:st.msgLang||"both",auto_cot:!!st.autoRules?.cot,auto_ins:!!st.autoRules?.ins,auto_reg:!!st.autoRules?.reg,owner_phone:st.phone||null,whatsapp:st.phone||null,city:st.city||null,address:st.addr||null,...(S.hasLogo?{logo:st.logo||null}:{}),last_active_at:new Date().toISOString()}],
+ const R={clubs:[{id:c,name:st.club,role_type:st.role,sports:st.sports,default_fee:+st.fee||0,ins_fee:+st.insFee||0,reg_fee:+st.regFee||0,msg_lang:st.msgLang||"both",auto_cot:!!st.autoRules?.cot,auto_ins:!!st.autoRules?.ins,auto_reg:!!st.autoRules?.reg,owner_phone:st.phone||null,whatsapp:st.phone||null,city:st.city||null,address:st.addr||null,...(S.hasLogo?{logo:st.logo||null}:{}),...(S.hasTpl?{msg_tpl:st.tpl||{}}:{}),last_active_at:new Date().toISOString()}],
   staff:d.coachs.map(x=>({id:x.id,club_id:c,name:x.name,sport:x.sport})),
   students:d.members.map(m=>({id:m.id,club_id:c,coach_id:m.coach||null,name:m.name,...(S.hasBD?{birth_date:m.birth||null}:{}),...(S.hasPh?{photo:m.photo||null}:{}),phone:m.phone||null,parent_phone:m.parent||null,sport:m.sport,category:+m.cat||0,belt:+m.belt||0,position:+m.pos||0,weight:+m.weight||0,formula:+m.formule||0,...(S.hasPer?{period:+m.per||0}:{}),fee:+m.fee||0,insurance_until:m.ins||null,membership_until:m.reg||null,frozen:!!m.frozen,joined_on:m.joined||TODAY})),
   sessions:d.sessions.map(x=>({id:x.id,club_id:c,coach_id:x.coach||null,sport:x.sport,category:+x.cat||0,weekday:+x.day,starts_at:x.start,ends_at:x.end})),
@@ -1201,8 +1201,8 @@ async function pull(){const c=S.clubId;
  const att={};attRows.forEach(a=>{const key=a.day+"|"+a.session_id;(att[key]=att[key]||{})[a.student_id]={id:a.id,s:a.status==="absent"?"a":"p"}});
  const k=cl.data,me=(st.data||[]).find(x=>x.user_id===S.uid);
  (k.sports||[]).forEach(x=>{if(String(x).startsWith("c:"))regCustom(x)});
- const prevReq=S.setup&&S.setup.request,prevLogo=S.setup&&S.setup.logo||"";S.hasLogo="logo" in k;
- S.setup={role:k.role_type,sports:k.sports||[],club:k.name,you:me?me.name:"",phone:k.owner_phone||k.whatsapp||"",city:k.city||"",addr:k.address||"",plan:k.plan,trialEnds:k.trial_ends_at,createdAt:k.created_at||null,paidUntil:k.paid_until,fee:k.default_fee,insFee:k.ins_fee,regFee:k.reg_fee,msgLang:k.msg_lang,autoRules:{cot:k.auto_cot,ins:k.auto_ins,reg:k.auto_reg},logo:S.hasLogo?(k.logo||""):prevLogo,
+ const prevReq=S.setup&&S.setup.request,prevLogo=S.setup&&S.setup.logo||"",prevTpl=S.setup&&S.setup.tpl||{};S.hasLogo="logo" in k;S.hasTpl="msg_tpl" in k;
+ S.setup={role:k.role_type,sports:k.sports||[],club:k.name,you:me?me.name:"",phone:k.owner_phone||k.whatsapp||"",city:k.city||"",addr:k.address||"",plan:k.plan,trialEnds:k.trial_ends_at,createdAt:k.created_at||null,paidUntil:k.paid_until,fee:k.default_fee,insFee:k.ins_fee,regFee:k.reg_fee,msgLang:k.msg_lang,tpl:S.hasTpl?(k.msg_tpl||{}):prevTpl,autoRules:{cot:k.auto_cot,ins:k.auto_ins,reg:k.auto_reg},logo:S.hasLogo?(k.logo||""):prevLogo,
   request:(req.data&&req.data[0])?{status:"pending",plan:req.data[0].plan,per:req.data[0].period==="year"?"y":"m",amount:req.data[0].amount,method:req.data[0].method==="virement"?"vir":"cash",date:req.data[0].created_at.slice(0,10),receipt:prevReq&&prevReq.receipt||null}:null};
  const plans={};(pl.data||[]).sort((a,b)=>a.position-b.position).forEach(p=>{const key=p.day+"|"+p.session_id;(plans[key]=plans[key]||[]).push({id:p.id,t:p.label,done:p.done})});
  S.data={coachs:(st.data||[]).map(x=>({id:x.id,name:x.name,sport:x.sport,owner:x.role==="owner",login:!!x.user_id,tel:x.phone||""})),
@@ -1262,6 +1262,27 @@ function waIntent(u){const v=waApp();if(!isAnd||v==="auto")return null;let x;try
 document.addEventListener("click",e=>{const b=e.target.closest("[data-waapp]");if(b){try{localStorage.setItem(WAK,b.dataset.waapp)}catch(_){}document.querySelectorAll("[data-waapp]").forEach(x=>x.classList.toggle("on",x===b));return}
  const a=e.target.closest('a[href^="https://wa.me/"],a[href^="https://api.whatsapp.com/"]');if(!a)return;const it=waIntent(a.href);if(it){e.preventDefault();e.stopPropagation();location.href=it}},true);
 (()=>{const o=window.open;window.open=function(u,...r){const it=typeof u==="string"&&waIntent(u);if(it){location.href=it;return window}return o.call(window,u,...r)}})();
+/* Custom WhatsApp message templates */
+function tplFill(x,v){return String(x).replace(/\{(\w+)\}/g,(a,k)=>k in v?v[k]:a)}
+const TPLK=["late","due","pre","abs","ins","reg"];
+function tplDefault(k){const ml=S.setup.msgLang||"both",lgs=ml==="both"?["ar","fr"]:[ml];
+ if(k==="abs")return lgs.map(lg=>lg==="fr"?"Bonjour, nous vous informons que {nom} était absent(e) aujourd'hui à la séance de {heure} ({sport}). {club}":"السلام عليكم، نخبركم أن {nom} لم يحضر اليوم حصة {heure} ({sport}). {club}").join("\n\n");
+ return lgs.map(lg=>T[lg].m[k]("{nom}","{date}","{montant}","{club}")).join("\n\n")}
+function tplPanel(){const lg=S.lang==="fr"?"fr":S.lang==="en"?"en":"ar",k=S.tplK||"late",cur=(S.setup.tpl||{})[k],
+ X={ar:{t:"✏️ بدّل الميساج ديالك",s:"كتب الميساج كيف بغيتي. الكلمات اللي بين {} كيتبدلو بوحدهم.",n:{late:"متأخر فالخلاص",due:"الخلاص اليوم",pre:"قرب يسالي",abs:"الغياب",ins:"التأمين",reg:"الانخراط"},v:{nom:"السمية",date:"التاريخ",montant:"الثمن",club:"القاعة",heure:"الساعة",sport:"الرياضة"},sv:"حفظ",rs:"رجع للأصلي",ok:"تحفظ الميساج ✓",cu:"مبدّل"},
+  fr:{t:"✏️ Personnaliser vos messages",s:"Écrivez le message comme vous voulez. Les mots entre {} sont remplacés automatiquement.",n:{late:"Retard de paiement",due:"Paiement aujourd'hui",pre:"Bientôt à renouveler",abs:"Absence",ins:"Assurance",reg:"Inscription"},v:{nom:"nom",date:"date",montant:"montant",club:"salle",heure:"heure",sport:"sport"},sv:"Enregistrer",rs:"Revenir au message d'origine",ok:"Message enregistré ✓",cu:"modifié"},
+  en:{t:"✏️ Customize your messages",s:"Write the message your way. Words between {} are filled in automatically.",n:{late:"Late payment",due:"Due today",pre:"Due soon",abs:"Absence",ins:"Insurance",reg:"Registration"},v:{nom:"name",date:"date",montant:"amount",club:"club",heure:"time",sport:"sport"},sv:"Save",rs:"Reset to default",ok:"Message saved ✓",cu:"custom"}}[lg];
+ const vars=k==="abs"?["nom","heure","sport","club"]:["nom","date","montant","club"];
+ return `<div class="panel" style="padding:14px 16px;margin-bottom:12px"><b style="display:block;margin-bottom:6px">${X.t}</b><p class="note" style="margin:0 0 10px">${X.s}</p>
+ <select id="tpl-k" style="margin-bottom:10px">${TPLK.map(x=>`<option value="${x}" ${x===k?"selected":""}>${X.n[x]}${(S.setup.tpl||{})[x]?" · "+X.cu:""}</option>`).join("")}</select>
+ <textarea id="tpl-v" rows="5" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:inherit" dir="auto">${esc(cur&&cur.trim()?cur:tplDefault(k))}</textarea>
+ <div class="chips" style="margin:8px 0">${vars.map(v=>`<button type="button" data-tplins="{${v}}">+ {${v}} <small style="opacity:.7">${X.v[v]}</small></button>`).join("")}</div>
+ <div class="acts" style="margin:0;padding:0;flex-wrap:wrap"><button type="button" class="btn btn-p" data-tplsave="1">${X.sv}</button>${cur?`<button type="button" class="btn" data-tplreset="1">${X.rs}</button>`:""}</div></div>`}
+document.addEventListener("change",e=>{if(e.target.id==="tpl-k"){S.tplK=e.target.value;render()}});
+document.addEventListener("click",e=>{const i=e.target.closest("[data-tplins]");if(i){const ta=document.getElementById("tpl-v");if(!ta)return;const p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+i.dataset.tplins+ta.value.slice(ta.selectionEnd??p);ta.focus();return}
+ const sv=e.target.closest("[data-tplsave]"),rs=e.target.closest("[data-tplreset]");if(!sv&&!rs)return;const k=S.tplK||"late";S.setup.tpl=Object.assign({},S.setup.tpl||{});
+ if(rs)delete S.setup.tpl[k];else{const v=(document.getElementById("tpl-v")||{}).value||"";if(v.trim()&&v.trim()!==tplDefault(k).trim())S.setup.tpl[k]=v;else delete S.setup.tpl[k]}
+ save();try{typeof sync==="function"&&sync()}catch(_){}render();toast(S.lang==="fr"?"Message enregistré ✓":S.lang==="en"?"Message saved ✓":"تحفظ الميساج ✓")});
 function waHelp(msg){return `https://wa.me/${SALAPRO_WA}?text=${encodeURIComponent(msg)}`}
 function vAuth(){const L=t(),up=AUTHMODE==="signup";
  if(AUTHMODE==="forgot"||AUTHMODE==="reset"){const fg=AUTHMODE==="forgot";return `<div class="auth"><form class="card" id="authF" novalidate>
