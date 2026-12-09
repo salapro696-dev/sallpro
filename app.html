@@ -398,7 +398,7 @@ fr:{dir:"ltr",
  ob1:"Vous êtes ?",ob1s:"L'application s'adapte à votre organisation.",coach:"Coach indépendant",coachS:"Je gère mes élèves seul",salle:"Gérant de salle",salleS:"Plusieurs coachs dans ma salle",
  ob2:"Quels sports ?",ob2s:"Choisissez vos sports parmi plus de 45. Catégories, ceintures, poids, postes et niveaux s'adaptent.",
  ob3:"Votre club",club:"Nom de la salle ou du club",you:"Votre nom",fee:"Cotisation par défaut (DH)",next:"Continuer",back:"Retour",finish:"Créer mon espace",pick:"Choisissez au moins un sport.",
- nav:{billing:"Abonnement",today:"Aujourd'hui",students:"Élèves",pay:"Cotisations",auto:"Messages auto",sessions:"Séances",coachs:"Coachs",leads:"Prospects",settings:"Réglages"},
+ nav:{billing:"Abonnement",today:"Aujourd'hui",students:"Élèves",pay:"Cotisations",auto:"Messages auto",sessions:"Séances",coachs:"Coachs",leads:"Prospects",stock:"Stock",settings:"Réglages"},
  k:{active:"Élèves actifs",paid:"À jour",unpaid:"Échéance passée",income:"Cotisations encaissées"},of:"sur",
  todayS:"Séances du jour",noSess:"Aucune séance aujourd'hui. Ajoutez votre planning dans « Séances ».",addItem:"Ajouter un exercice…",add:"Ajouter",reuse:"Reprendre le dernier plan",done:"fait",students:"élèves",live:"En cours",
  remind:"Échéance passée",noUnpaid:"Tout le monde est à jour.",alerts:"Assurances à renouveler",noAlerts:"Aucune assurance n'expire dans 30 jours.",
@@ -429,7 +429,7 @@ ar:{dir:"rtl",
  ob1:"من أنت؟",ob1s:"يتكيّف التطبيق مع طريقة عملك.",coach:"مدرّب مستقل",coachS:"أسيّر تلاميذي وحدي",salle:"مسيّر قاعة",salleS:"عدة مدرّبين في قاعتي",
  ob2:"ما الرياضات؟",ob2s:"اختر رياضاتك من بين أكثر من 45 رياضة، وتتكيّف الفئات والأحزمة والأوزان والمراكز والمستويات.",
  ob3:"ناديك",club:"اسم القاعة أو النادي",you:"اسمك",fee:"الاشتراك الافتراضي (درهم)",next:"متابعة",back:"رجوع",finish:"إنشاء فضائي",pick:"اختر رياضة واحدة على الأقل.",
- nav:{billing:"الاشتراك",today:"اليوم",students:"التلاميذ",pay:"الاشتراكات",auto:"الرسائل التلقائية",sessions:"الحصص",coachs:"المدرّبون",leads:"الزوار",settings:"الإعدادات"},
+ nav:{billing:"الاشتراك",today:"اليوم",students:"التلاميذ",pay:"الاشتراكات",auto:"الرسائل التلقائية",sessions:"الحصص",coachs:"المدرّبون",leads:"الزوار",stock:"الستوك",settings:"الإعدادات"},
  k:{active:"تلاميذ نشطون",paid:"مؤدّى",unpaid:"تجاوزوا الموعد",income:"الاشتراكات المحصَّلة"},of:"من",
  todayS:"حصص اليوم",noSess:"لا حصص اليوم. أضف برنامجك في «الحصص».",addItem:"أضف تمرينًا…",add:"إضافة",reuse:"استعمال آخر خطة",done:"منجز",students:"تلميذ",live:"جارية",
  remind:"تجاوزوا الموعد",noUnpaid:"الجميع أدّى اشتراكه.",alerts:"تأمين يجب تجديده",noAlerts:"لا تأمين ينتهي خلال 30 يومًا.",
@@ -460,7 +460,7 @@ en:{dir:"ltr",
  ob1:"Who are you?",ob1s:"The app adapts to how you work.",coach:"Independent coach",coachS:"I manage my students alone",salle:"Gym owner",salleS:"Several coaches in my gym",
  ob2:"Which sports?",ob2s:"Pick your sports from more than 45. Categories, belts, weights, positions and levels adapt.",
  ob3:"Your club",club:"Gym or club name",you:"Your name",fee:"Default fee (MAD)",next:"Continue",back:"Back",finish:"Create my space",pick:"Pick at least one sport.",
- nav:{billing:"Subscription",today:"Today",students:"Students",pay:"Fees",auto:"Auto messages",sessions:"Sessions",coachs:"Coaches",leads:"Prospects",settings:"Settings"},
+ nav:{billing:"Subscription",today:"Today",students:"Students",pay:"Fees",auto:"Auto messages",sessions:"Sessions",coachs:"Coaches",leads:"Prospects",stock:"Stock",settings:"Settings"},
  k:{active:"Active students",paid:"Up to date",unpaid:"Past due",income:"Fees collected"},of:"of",
  todayS:"Today's sessions",noSess:"No session today. Add your timetable in “Sessions”.",addItem:"Add an exercise…",add:"Add",reuse:"Reuse last plan",done:"done",students:"students",live:"Now",
  remind:"Past due",noUnpaid:"Everyone is up to date.",alerts:"Insurance to renew",noAlerts:"No insurance expires within 30 days.",
@@ -686,7 +686,7 @@ const isSalle=()=>S.setup.role==="salle"||((S.data&&S.data.coachs)||[]).length>1
 const isCoach=()=>S.mode==="live"&&S.role==="coach";
 const statusPill=m=>{const L=t(),s=stage(m);return s==="frozen"?`<span class="pill p-sky">${L.frozenS}</span>`:s==="paid"?`<span class="pill p-ok">${L.paidS}</span>`:s==="late"?`<span class="pill p-bad">${L.lateS}</span>`:`<span class="pill p-warn">${L.unpaidS}</span>`};
 
-const ic={
+const ic={stock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>',
  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  billing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg>',
@@ -738,7 +738,7 @@ function vOnboard(){const L=t(),o=S.ob;
 const Q={q:"",coach:"",cat:"",st:"all"};
 const hasClasses=()=>S.setup.sports.some(k=>SP[k]&&!SP[k].open);
 const locked=()=>S.mode==="live"&&!!S.setup&&!["paid","trial"].includes(subState().k);
-const tabs=()=>isCoach()?(locked()?["settings"]:[...(hasClasses()?["today"]:[]),"students",...(hasClasses()?["sessions"]:[]),"settings"]):locked()?["billing","settings"]:["dash",...(hasClasses()?["today"]:[]),"students","pay","auto",...(hasClasses()?["sessions"]:[]),"coachs","leads","billing","settings"];
+const tabs=()=>isCoach()?(locked()?["settings"]:[...(hasClasses()?["today"]:[]),"students",...(hasClasses()?["sessions"]:[]),"settings"]):locked()?["billing","settings"]:["dash",...(hasClasses()?["today"]:[]),"students","pay","auto",...(hasClasses()?["sessions"]:[]),"coachs","leads","stock","billing","settings"];
 function navHTML(){const L=t();const un=S.data.members.filter(m=>["unpaid","late"].includes(stage(m))).length;
  return tabs().map(k=>`<button class="nav-i ${S.tab===k?"on":""}" data-tab="${k}">${ic[k]}<span>${L.nav[k]}</span>${k==="pay"&&un?`<span class="cnt num">${un}</span>`:""}</button>`).join("")}
 function vApp(){const L=t(),st=S.setup;if(!tabs().includes(S.tab))S.tab=tabs()[0];
@@ -750,7 +750,7 @@ function vApp(){const L=t(),st=S.setup;if(!tabs().includes(S.tab))S.tab=tabs()[0
   <div class="main"><div class="topbar"><div><h1>${L.nav[S.tab]}</h1>${sub?`<div class="sub num">${sub}</div>`:""}</div>${clubSwitch()}<span class="grow"></span>${isCoach()?"":subBadge()}${netBadge()}${right}</div>
   ${S.mode==="live"&&!isCoach()&&subState().k==="trial"&&S.tab!=="billing"?`<div style="margin:12px 16px 0;padding:10px 14px;border-radius:14px;background:var(--sky-soft);color:var(--fg);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:200px">🎁 ${L.trialBar.replace("{d}",subState().d)}</b><button class="btn btn-sm btn-p" data-act="go-bill">${L.trialGo}</button></div>`:""}
   ${S.mode==="demo"?`<div style="margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:#fff4d4;border:1.5px solid #f5c84c;color:#3b3220;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:200px">👀 ${L.demoBar}</b><button class="btn btn-sm btn-p" data-act="demo-login">🔑 ${L.demoLogin}</button><button class="btn btn-sm" data-act="demo-exit">${L.demoGo}</button></div>`:""}
-  <div class="content" id="content">${({billing:tBilling,dash:tDash,today:tToday,students:tStudents,pay:tPay,auto:tAuto,sessions:tSessions,coachs:tCoachs,leads:tLeads,settings:tSettings})[S.tab]()}</div></div>
+  <div class="content" id="content">${({billing:tBilling,dash:tDash,today:tToday,students:tStudents,pay:tPay,auto:tAuto,sessions:tSessions,coachs:tCoachs,leads:tLeads,stock:tStock,settings:tSettings})[S.tab]()}</div></div>
   <nav class="tabbar">${navMobile()}</nav></div>`}
 
 function kpis(){const L=t(),act=S.data.members.filter(m=>!m.frozen),ok=act.filter(m=>stage(m)==="paid");
@@ -1153,7 +1153,7 @@ let PHOTO="";let AUTHMODE=/type=recovery/.test(location.hash)?"reset":/signup/.t
 
 /* ---- local state -> table rows ---- */
 function rowsNow(){const c=S.clubId,d=S.data,st=S.setup;
- const R={clubs:[{id:c,name:st.club,role_type:st.role,sports:st.sports,default_fee:+st.fee||0,ins_fee:+st.insFee||0,reg_fee:+st.regFee||0,msg_lang:st.msgLang||"both",auto_cot:!!st.autoRules?.cot,auto_ins:!!st.autoRules?.ins,auto_reg:!!st.autoRules?.reg,owner_phone:st.phone||null,whatsapp:st.phone||null,city:st.city||null,address:st.addr||null,...(S.hasLogo?{logo:st.logo||null}:{}),...(S.hasTpl?{msg_tpl:st.tpl||{}}:{}),last_active_at:new Date().toISOString()}],
+ const R={clubs:[{id:c,name:st.club,role_type:st.role,sports:st.sports,default_fee:+st.fee||0,ins_fee:+st.insFee||0,reg_fee:+st.regFee||0,msg_lang:st.msgLang||"both",auto_cot:!!st.autoRules?.cot,auto_ins:!!st.autoRules?.ins,auto_reg:!!st.autoRules?.reg,owner_phone:st.phone||null,whatsapp:st.phone||null,city:st.city||null,address:st.addr||null,...(S.hasLogo?{logo:st.logo||null}:{}),...(S.hasTpl?{msg_tpl:st.tpl||{}}:{}),...(S.hasStock?{stock:st.stock||{}}:{}),last_active_at:new Date().toISOString()}],
   staff:d.coachs.map(x=>({id:x.id,club_id:c,name:x.name,sport:x.sport})),
   students:d.members.map(m=>({id:m.id,club_id:c,coach_id:m.coach||null,name:m.name,...(S.hasBD?{birth_date:m.birth||null}:{}),...(S.hasPh?{photo:m.photo||null}:{}),phone:m.phone||null,parent_phone:m.parent||null,sport:m.sport,category:+m.cat||0,belt:+m.belt||0,position:+m.pos||0,weight:+m.weight||0,formula:+m.formule||0,...(S.hasPer?{period:+m.per||0}:{}),fee:+m.fee||0,insurance_until:m.ins||null,membership_until:m.reg||null,frozen:!!m.frozen,joined_on:m.joined||TODAY})),
   sessions:d.sessions.map(x=>({id:x.id,club_id:c,coach_id:x.coach||null,sport:x.sport,category:+x.cat||0,weekday:+x.day,starts_at:x.start,ends_at:x.end})),
@@ -1201,8 +1201,8 @@ async function pull(){const c=S.clubId;
  const att={};attRows.forEach(a=>{const key=a.day+"|"+a.session_id;(att[key]=att[key]||{})[a.student_id]={id:a.id,s:a.status==="absent"?"a":"p"}});
  const k=cl.data,me=(st.data||[]).find(x=>x.user_id===S.uid);
  (k.sports||[]).forEach(x=>{if(String(x).startsWith("c:"))regCustom(x)});
- const prevReq=S.setup&&S.setup.request,prevLogo=S.setup&&S.setup.logo||"",prevTpl=S.setup&&S.setup.tpl||{};S.hasLogo="logo" in k;S.hasTpl="msg_tpl" in k;
- S.setup={role:k.role_type,sports:k.sports||[],club:k.name,you:me?me.name:"",phone:k.owner_phone||k.whatsapp||"",city:k.city||"",addr:k.address||"",plan:k.plan,trialEnds:k.trial_ends_at,createdAt:k.created_at||null,paidUntil:k.paid_until,fee:k.default_fee,insFee:k.ins_fee,regFee:k.reg_fee,msgLang:k.msg_lang,tpl:S.hasTpl?(k.msg_tpl||{}):prevTpl,autoRules:{cot:k.auto_cot,ins:k.auto_ins,reg:k.auto_reg},logo:S.hasLogo?(k.logo||""):prevLogo,
+ const prevReq=S.setup&&S.setup.request,prevLogo=S.setup&&S.setup.logo||"",prevTpl=S.setup&&S.setup.tpl||{},prevStock=S.setup&&S.setup.stock||{};S.hasStock="stock" in k;S.hasLogo="logo" in k;S.hasTpl="msg_tpl" in k;
+ S.setup={role:k.role_type,sports:k.sports||[],club:k.name,you:me?me.name:"",phone:k.owner_phone||k.whatsapp||"",city:k.city||"",addr:k.address||"",plan:k.plan,trialEnds:k.trial_ends_at,createdAt:k.created_at||null,paidUntil:k.paid_until,fee:k.default_fee,insFee:k.ins_fee,regFee:k.reg_fee,msgLang:k.msg_lang,tpl:S.hasTpl?(k.msg_tpl||{}):prevTpl,stock:S.hasStock?(k.stock||{}):prevStock,autoRules:{cot:k.auto_cot,ins:k.auto_ins,reg:k.auto_reg},logo:S.hasLogo?(k.logo||""):prevLogo,
   request:(req.data&&req.data[0])?{status:"pending",plan:req.data[0].plan,per:req.data[0].period==="year"?"y":"m",amount:req.data[0].amount,method:req.data[0].method==="virement"?"vir":"cash",date:req.data[0].created_at.slice(0,10),receipt:prevReq&&prevReq.receipt||null}:null};
  const plans={};(pl.data||[]).sort((a,b)=>a.position-b.position).forEach(p=>{const key=p.day+"|"+p.session_id;(plans[key]=plans[key]||[]).push({id:p.id,t:p.label,done:p.done})});
  S.data={coachs:(st.data||[]).map(x=>({id:x.id,name:x.name,sport:x.sport,owner:x.role==="owner",login:!!x.user_id,tel:x.phone||""})),
@@ -1283,6 +1283,51 @@ document.addEventListener("click",e=>{const i=e.target.closest("[data-tplins]");
  const sv=e.target.closest("[data-tplsave]"),rs=e.target.closest("[data-tplreset]");if(!sv&&!rs)return;const k=S.tplK||"late";S.setup.tpl=Object.assign({},S.setup.tpl||{});
  if(rs)delete S.setup.tpl[k];else{const v=(document.getElementById("tpl-v")||{}).value||"";if(v.trim()&&v.trim()!==tplDefault(k).trim())S.setup.tpl[k]=v;else delete S.setup.tpl[k]}
  save();try{typeof sync==="function"&&sync()}catch(_){}render();toast(S.lang==="fr"?"Message enregistré ✓":S.lang==="en"?"Message saved ✓":"تحفظ الميساج ✓")});
+/* ---- Stock (tenues / équipement) ---- */
+function SK(){const st=S.setup.stock=S.setup.stock||{};st.items=st.items||[];st.moves=st.moves||[];return st}
+function skT(){const lg=S.lang==="fr"?"fr":S.lang==="en"?"en":"ar";return {
+ fr:{val:"Valeur du stock",sold:"Ventes",profit:"Bénéfice",left:"Pièces en stock",items:"Articles",add:"+ Nouvel article",sell:"Vendre",in:"+ Entrée",art:"Article",size:"Taille",qty:"Qté",buy:"Prix d'achat",sp:"Prix de vente",hist:"Ventes",who:"Acheteur",date:"Date",tot:"Total",ben:"Bénéf.",paid:"Payé",unpaid:"Non payé",ext:"Externe",member:"Élève du club",extN:"Personne externe (nom)",extP:"Téléphone",save:"Enregistrer",cancel:"Annuler",low:"Stock bas",none:"Aucun article. Ajoutez vos tenues (ex. Tenue · 10 ans).",noSale:"Aucune vente pour le moment.",miss:"Élèves sans tenue",all:"Tous ont leur tenue ✓",kind:"Type",defN:"Tenue",unit:"Prix unitaire",nostock:"Stock insuffisant",del:"Supprimer",exS:"8 ans, 10 ans, S, M…"},
+ ar:{val:"قيمة الستوك",sold:"المبيعات",profit:"الربح",left:"الحوايج فالستوك",items:"السلعة",add:"+ زيد سلعة",sell:"بيع",in:"+ دخّل",art:"السلعة",size:"القياس",qty:"العدد",buy:"ثمن الشرا",sp:"ثمن البيع",hist:"المبيعات",who:"الشاري",date:"التاريخ",tot:"المجموع",ben:"الربح",paid:"خلص",unpaid:"ما خلصش",ext:"من برا",member:"تلميذ فالكلوب",extN:"واحد من برا (السمية)",extP:"التيليفون",save:"حفظ",cancel:"إلغاء",low:"قرب يسالي",none:"ما كاين حتى سلعة. زيد التونيات ديالك (مثلا: تونية · 10 سنين).",noSale:"باقي ما بعتي والو.",miss:"تلاميذ باقي ما خداوش التونية",all:"كلشي خدا التونية ✓",kind:"النوع",defN:"تونية",unit:"الثمن ديال الوحدة",nostock:"الستوك ما كافيش",del:"مسح",exS:"8 سنين، 10 سنين، S، M…"},
+ en:{val:"Stock value",sold:"Sales",profit:"Profit",left:"Items in stock",items:"Items",add:"+ New item",sell:"Sell",in:"+ Restock",art:"Item",size:"Size",qty:"Qty",buy:"Buy price",sp:"Sell price",hist:"Sales",who:"Buyer",date:"Date",tot:"Total",ben:"Profit",paid:"Paid",unpaid:"Unpaid",ext:"External",member:"Club member",extN:"External person (name)",extP:"Phone",save:"Save",cancel:"Cancel",low:"Low stock",none:"No items yet. Add your kits (e.g. Kit · 10 yrs).",noSale:"No sales yet.",miss:"Members without a kit",all:"Everyone has a kit ✓",kind:"Type",defN:"Kit",unit:"Unit price",nostock:"Not enough stock",del:"Delete",exS:"8 yrs, 10 yrs, S, M…"}}[lg]}
+function tStock(){const X=skT(),st=SK(),it=st.items,mv=st.moves,fm=n=>(+n||0).toLocaleString("fr-FR")+" DH";
+ const val=it.reduce((a,i)=>a+(+i.qty||0)*(+i.buy||0),0),sold=mv.reduce((a,m)=>a+(+m.qty||0)*(+m.price||0),0),prof=mv.reduce((a,m)=>a+(+m.qty||0)*((+m.price||0)-(+m.buy||0)),0),left=it.reduce((a,i)=>a+(+i.qty||0),0);
+ const got=new Set(mv.filter(m=>m.mid).map(m=>m.mid)),miss=S.data.members.filter(m=>!m.frozen&&!got.has(m.id));
+ const nm=i=>esc(i?i.name+(i.size?" · "+i.size:""):"—");
+ return `<div class="kpis"><div class="kpi"><small>${X.left}</small><div class="num">${left}</div></div><div class="kpi"><small>${X.val}</small><div class="num">${fm(val)}</div></div><div class="kpi"><small>${X.sold}</small><div class="num">${fm(sold)}</div></div><div class="kpi"><small>${X.profit}</small><div class="num" style="color:var(--ok)">${fm(prof)}</div></div></div>
+ <div class="panel" style="margin-bottom:16px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px 4px"><h3 style="margin:0;flex:1">📦 ${X.items}</h3><button class="btn btn-sm btn-p" data-sk="new">${X.add}</button></div>
+ ${it.length?`<div class="tw"><table><thead><tr><th>${X.art}</th><th>${X.qty}</th><th class="hm">${X.buy}</th><th>${X.sp}</th><th></th></tr></thead><tbody>${it.map(i=>`<tr><td><b>${nm(i)}</b></td><td class="num">${+i.qty||0} ${(+i.qty||0)<=3?`<span class="pill p-bad">${X.low}</span>`:""}</td><td class="num hm">${fm(i.buy)}</td><td class="num">${fm(i.sell)}</td><td style="white-space:nowrap"><button class="btn btn-sm btn-p" data-sk="sell" data-id="${i.id}">${X.sell}</button> <button class="btn btn-sm" data-sk="in" data-id="${i.id}">${X.in}</button> <button class="btn btn-sm" data-sk="edit" data-id="${i.id}">✎</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">${X.none}</div>`}</div>
+ <div class="grid2"><div class="panel"><h3>🧾 ${X.hist} <span class="pill p-ok num">${mv.length}</span></h3>${mv.length?`<div class="tw"><table><thead><tr><th>${X.date}</th><th>${X.who}</th><th>${X.art}</th><th>${X.qty}</th><th>${X.tot}</th><th class="hm">${X.ben}</th><th></th></tr></thead><tbody>${mv.slice().sort((a,b)=>b.date<a.date?-1:1).map(m=>{const i=it.find(x=>x.id===m.item),mb=m.mid&&S.data.members.find(x=>x.id===m.mid);
+  return `<tr><td class="num">${fmt(m.date)}</td><td>${mb?esc(mb.name):`${esc(m.name||"—")} <span class="pill p-warn">${X.ext}</span>`}${m.tel?`<div class="note num">${esc(m.tel)}</div>`:""}</td><td>${nm(i)}</td><td class="num">${m.qty}</td><td class="num">${fm(m.qty*m.price)} <button class="pill ${m.paid?"p-ok":"p-bad"}" style="border:0;cursor:pointer" data-sk="paid" data-id="${m.id}">${m.paid?X.paid:X.unpaid}</button></td><td class="num hm">${fm(m.qty*(m.price-(m.buy||0)))}</td><td><button class="btn btn-sm" data-sk="delmv" data-id="${m.id}" aria-label="${X.del}">×</button></td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty">${X.noSale}</div>`}</div>
+ <div class="panel"><h3>👕 ${X.miss} <span class="pill ${miss.length?"p-warn":"p-ok"} num">${miss.length}</span></h3>${miss.length?miss.slice(0,40).map(m=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--line)"><b style="flex:1">${esc(m.name)}</b>${it.length?`<button class="btn btn-sm btn-p" data-sk="sell" data-mid="${m.id}">${X.sell}</button>`:""}</div>`).join(""):`<div class="empty">${X.all}</div>`}</div></div>`}
+function skModal(title,body,onSave){const X=skT(),ov=document.createElement("div");ov.className="ov";ov.id="ov";
+ ov.innerHTML=`<div class="modal"><div class="modal-h"><h3>${title}</h3><button type="button" class="xb" data-act="close">×</button></div><div class="modal-b">${body}<p class="full note" id="sk-err" style="color:var(--bad);margin:8px 0 0"></p></div><div class="modal-f"><button type="button" class="btn" data-act="close">${X.cancel}</button><button type="button" class="btn btn-p" id="sk-ok">${X.save}</button></div></div>`;
+ ov.addEventListener("click",e=>{if(e.target===ov)ov.remove()});document.body.appendChild(ov);
+ ov.querySelector("#sk-ok").onclick=()=>{const err=onSave(ov);if(err){ov.querySelector("#sk-err").textContent=err;return}ov.remove();save();render()}}
+function skItem(id){const X=skT(),st=SK(),i=st.items.find(x=>x.id===id)||{name:X.defN,size:"",qty:"",buy:"",sell:""},f=(k,l,v,ty,ph)=>`<div class="fld"><label>${l}</label><input id="sk-${k}" type="${ty||"text"}" ${ty==="number"?'inputmode="numeric" min="0"':""} value="${esc(v??"")}" placeholder="${ph||""}"></div>`;
+ skModal(id?"✎ "+esc(i.name):X.add.replace("+ ",""),f("name",X.art,i.name)+f("size",X.size,i.size,"text",X.exS)+(id?"":f("qty",X.qty,i.qty,"number"))+f("buy",X.buy+" (DH)",i.buy,"number")+f("sell",X.sp+" (DH)",i.sell,"number")+(id?`<div class="full" style="margin-top:12px"><button type="button" class="btn btn-sm" id="sk-del">🗑 ${X.del}</button></div>`:""),ov=>{const g=k=>(ov.querySelector("#sk-"+k)||{}).value;
+  const o={name:(g("name")||"").trim()||X.defN,size:(g("size")||"").trim(),buy:+g("buy")||0,sell:+g("sell")||0};
+  if(id)Object.assign(st.items.find(x=>x.id===id),o);else st.items.push(Object.assign({id:uid(),qty:+g("qty")||0},o))});
+ const d=document.getElementById("sk-del");if(d)d.onclick=()=>{st.items=st.items.filter(x=>x.id!==id);document.getElementById("ov").remove();save();render()}}
+function skIn(id){const X=skT(),i=SK().items.find(x=>x.id===id);if(!i)return;
+ skModal(X.in.replace("+ ","")+" · "+esc(i.name+(i.size?" · "+i.size:"")),`<div class="fld full"><label>${X.qty}</label><input id="sk-q" type="number" inputmode="numeric" min="1" value="10"></div>`,ov=>{const q=+ov.querySelector("#sk-q").value||0;if(q<=0)return X.qty;i.qty=(+i.qty||0)+q})}
+function skSell(itemId,mid){const X=skT(),st=SK();if(!st.items.length){skItem();return}const i0=st.items.find(x=>x.id===itemId)||st.items[0];
+ const body=`<div class="fld full"><label>${X.art}</label><select id="sk-it">${st.items.map(i=>`<option value="${i.id}" ${i.id===i0.id?"selected":""}>${esc(i.name+(i.size?" · "+i.size:""))} (${+i.qty||0})</option>`).join("")}</select></div>
+ <div class="fld"><label>${X.qty}</label><input id="sk-q" type="number" inputmode="numeric" min="1" value="1"></div><div class="fld"><label>${X.unit} (DH)</label><input id="sk-p" type="number" inputmode="numeric" min="0" value="${+i0.sell||0}"></div>
+ <div class="fld full"><label>${X.who}</label><div class="seg"><button type="button" data-skw="m" class="on">${X.member}</button><button type="button" data-skw="x">${X.ext}</button></div></div>
+ <div class="fld full" id="sk-wm"><select id="sk-m"><option value="">—</option>${S.data.members.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${m.id}" ${m.id===mid?"selected":""}>${esc(m.name)}</option>`).join("")}</select></div>
+ <div class="full" id="sk-wx" style="display:none;grid-template-columns:1fr 1fr;gap:0 14px"><div class="fld"><label>${X.extN}</label><input id="sk-n"></div><div class="fld"><label>${X.extP}</label><input id="sk-t" inputmode="tel"></div></div>
+ <label class="full" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="sk-paid" checked> ${X.paid}</label>`;
+ skModal("🛒 "+X.sell,body,ov=>{const g=k=>ov.querySelector("#sk-"+k),it=st.items.find(x=>x.id===g("it").value),q=+g("q").value||0,ext=g("wx").style.display!=="none";
+  if(!it||q<=0)return X.qty;if((+it.qty||0)<q)return X.nostock+" ("+(+it.qty||0)+")";
+  const m=ext?null:g("m").value;if(!ext&&!m)return X.who;const nm=ext?(g("n").value||"").trim():"";if(ext&&!nm)return X.extN;
+  it.qty=(+it.qty||0)-q;st.moves.push({id:uid(),date:TODAY,item:it.id,qty:q,price:+g("p").value||0,buy:+it.buy||0,mid:m||null,name:nm,tel:ext?(g("t").value||"").trim():"",paid:g("paid").checked})});
+ const ov=document.getElementById("ov");
+ ov.querySelector("#sk-it").onchange=e=>{const it=st.items.find(x=>x.id===e.target.value);if(it)ov.querySelector("#sk-p").value=+it.sell||0};
+ ov.querySelectorAll("[data-skw]").forEach(b=>b.onclick=()=>{ov.querySelectorAll("[data-skw]").forEach(x=>x.classList.toggle("on",x===b));const x=b.dataset.skw==="x";ov.querySelector("#sk-wm").style.display=x?"none":"";ov.querySelector("#sk-wx").style.display=x?"grid":"none"})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sk]");if(!b)return;const a=b.dataset.sk,id=b.dataset.id,st=SK();
+ if(a==="new")skItem();else if(a==="edit")skItem(id);else if(a==="in")skIn(id);else if(a==="sell")skSell(id,b.dataset.mid);
+ else if(a==="paid"){const m=st.moves.find(x=>x.id===id);if(m){m.paid=!m.paid;save();render()}}
+ else if(a==="delmv"){const m=st.moves.find(x=>x.id===id);if(m&&confirm(skT().del+" ?")){const i=st.items.find(x=>x.id===m.item);if(i)i.qty=(+i.qty||0)+(+m.qty||0);st.moves=st.moves.filter(x=>x!==m);save();render()}}});
 function waHelp(msg){return `https://wa.me/${SALAPRO_WA}?text=${encodeURIComponent(msg)}`}
 function vAuth(){const L=t(),up=AUTHMODE==="signup";
  if(AUTHMODE==="forgot"||AUTHMODE==="reset"){const fg=AUTHMODE==="forgot";return `<div class="auth"><form class="card" id="authF" novalidate>
