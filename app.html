@@ -932,10 +932,10 @@ function openStudent(id){const L=t();const m=S.data.members.find(x=>x.id===id)||
  <div class="fld"${isCoach()?' style="display:none"':""}><label for="m-fee">${L.feeL}</label><input id="m-fee" type="number" min="0" step="10" value="${m.fee}"></div>
  <div class="fld"><label for="m-joined">${L.joinedL}</label><input id="m-joined" type="date" max="${TODAY}" value="${m.joined||TODAY}"><p class="note" id="m-payday" style="margin:4px 0 0"></p></div>
  <div class="fld"${isCoach()?' style="display:none"':""}><label for="m-insp">${L.insPaid}</label><input id="m-insp" type="date" value="${m.ins?minusYear(m.ins):""}"><p class="note" id="m-insv" style="margin:4px 0 0"></p></div>
- <div class="fld"${isCoach()?' style="display:none"':""}><label for="m-regp">${L.regPaid}</label><input id="m-regp" type="date" value="${m.reg?minusYear(m.reg):""}"><p class="note" id="m-regv" style="margin:4px 0 0"></p></div>`,
+ <div class="fld"${isCoach()?' style="display:none"':""}><label for="m-regp">${L.regPaid}</label><input id="m-regp" type="date" value="${m.reg?minusYear(m.reg):""}"><p class="note" id="m-regv" style="margin:4px 0 0"></p></div>${kitField(id)}`,
  (v,ov)=>{if(!v("name")){ov.querySelector("#m-err").textContent=L.name+" ?";return false}
   const d={name:v("name"),photo:PHOTO,birth:v("birth")||"",parent:v("parent"),phone:v("phone"),coach:isCoach()?S.staffId:isSalle()?v("coach"):S.data.coachs[0].id,sport:v("sport"),cat:+v("cat")||0,belt:+(v("belt")||0),pos:+(v("pos")||0),weight:+(v("weight")||0),formule:+(v("formule")||0),per:+(v("per")||0),fee:+v("fee")||0,joined:v("joined")||m.joined||TODAY,ins:v("insp")?plusYear(v("insp")):"",reg:v("regp")?plusYear(v("regp")):""};
-  if(id)Object.assign(S.data.members.find(x=>x.id===id),d);else S.data.members.unshift({id:uid(),frozen:false,joined:TODAY,...d})},id?["del-st",id]:null);
+  const nid=id||uid();if(id)Object.assign(S.data.members.find(x=>x.id===id),d);else S.data.members.unshift({id:nid,frozen:false,joined:TODAY,...d});kitSave(ov,nid)},id?["del-st",id]:null);
  PHOTO=m.photo||"";const phBox=ov.querySelector("#m-ph"),phDel=ov.querySelector("#m-phdel");
  const onPh=async e=>{const f=e.target.files[0];if(!f)return;try{PHOTO=await shrinkPhoto(f);phBox.innerHTML=avH({photo:PHOTO,name:""},64);phDel.style.display=""}catch(err){alert("Photo illisible")}};ov.querySelector("#m-photo").addEventListener("change",onPh);ov.querySelector("#m-photo2").addEventListener("change",onPh);
  phDel.addEventListener("click",()=>{PHOTO="";phBox.innerHTML=avH({name:ov.querySelector("#m-name").value||"?"},64);phDel.style.display="none"});
@@ -1328,6 +1328,14 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-sk]");if(!
  if(a==="new")skItem();else if(a==="edit")skItem(id);else if(a==="in")skIn(id);else if(a==="sell")skSell(id,b.dataset.mid);
  else if(a==="paid"){const m=st.moves.find(x=>x.id===id);if(m){m.paid=!m.paid;save();render()}}
  else if(a==="delmv"){const m=st.moves.find(x=>x.id===id);if(m&&confirm(skT().del+" ?")){const i=st.items.find(x=>x.id===m.item);if(i)i.qty=(+i.qty||0)+(+m.qty||0);st.moves=st.moves.filter(x=>x!==m);save();render()}}});
+function kitField(id){if(isCoach())return "";const st=SK();if(!st.items.length)return "";const X=skT(),had=id?st.moves.filter(m=>m.mid===id):[];
+ const W={ar:{l:"👕 التونية",no:"— ما خداش تونية دابا",got:"خدا",pd:"خلص التونية"},fr:{l:"👕 Tenue",no:"— Pas de tenue pour l'instant",got:"Reçu",pd:"Tenue payée"},en:{l:"👕 Kit",no:"— No kit for now",got:"Got",pd:"Kit paid"}}[S.lang==="fr"?"fr":S.lang==="en"?"en":"ar"];
+ return `<div class="fld full" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)"><label for="m-kit">${W.l}</label>
+ ${had.map(m=>{const i=st.items.find(x=>x.id===m.item);return `<span class="pill p-ok" style="align-self:flex-start">✓ ${W.got}: ${esc(i?i.name+(i.size?" · "+i.size:""):"")} · ${fmt(m.date)}${m.paid?"":" · "+X.unpaid}</span>`}).join("")}
+ <select id="m-kit"><option value="">${W.no}</option>${st.items.map(i=>`<option value="${i.id}" ${(+i.qty||0)<=0?"disabled":""}>${esc(i.name+(i.size?" · "+i.size:""))} · ${+i.sell||0} DH (${+i.qty||0})</option>`).join("")}</select>
+ <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:600"><input type="checkbox" id="m-kitpaid" checked style="width:auto;margin:0"> ${W.pd}</label></div>`}
+function kitSave(ov,mid){const sel=ov.querySelector("#m-kit");if(!sel||!sel.value)return;const st=SK(),it=st.items.find(x=>x.id===sel.value);if(!it||(+it.qty||0)<1)return;
+ it.qty=(+it.qty||0)-1;st.moves.push({id:uid(),date:TODAY,item:it.id,qty:1,price:+it.sell||0,buy:+it.buy||0,mid,name:"",tel:"",paid:!!ov.querySelector("#m-kitpaid")?.checked})}
 function waHelp(msg){return `https://wa.me/${SALAPRO_WA}?text=${encodeURIComponent(msg)}`}
 function vAuth(){const L=t(),up=AUTHMODE==="signup";
  if(AUTHMODE==="forgot"||AUTHMODE==="reset"){const fg=AUTHMODE==="forgot";return `<div class="auth"><form class="card" id="authF" novalidate>
