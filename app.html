@@ -398,7 +398,7 @@ fr:{dir:"ltr",
  ob1:"Vous êtes ?",ob1s:"L'application s'adapte à votre organisation.",coach:"Coach indépendant",coachS:"Je gère mes élèves seul",salle:"Gérant de salle",salleS:"Plusieurs coachs dans ma salle",
  ob2:"Quels sports ?",ob2s:"Choisissez vos sports parmi plus de 45. Catégories, ceintures, poids, postes et niveaux s'adaptent.",
  ob3:"Votre club",club:"Nom de la salle ou du club",you:"Votre nom",fee:"Cotisation par défaut (DH)",next:"Continuer",back:"Retour",finish:"Créer mon espace",pick:"Choisissez au moins un sport.",
- nav:{billing:"Abonnement",today:"Aujourd'hui",students:"Élèves",pay:"Cotisations",auto:"Messages auto",sessions:"Séances",coachs:"Coachs",leads:"Prospects",stock:"Stock",settings:"Réglages"},
+ nav:{billing:"Abonnement",today:"Aujourd'hui",students:"Élèves",pay:"Cotisations",auto:"Messages auto",sessions:"Séances",coachs:"Coachs",leads:"Prospects",stock:"Stock",credits:"Crédits",settings:"Réglages"},
  k:{active:"Élèves actifs",paid:"À jour",unpaid:"Échéance passée",income:"Cotisations encaissées"},of:"sur",
  todayS:"Séances du jour",noSess:"Aucune séance aujourd'hui. Ajoutez votre planning dans « Séances ».",addItem:"Ajouter un exercice…",add:"Ajouter",reuse:"Reprendre le dernier plan",done:"fait",students:"élèves",live:"En cours",
  remind:"Échéance passée",noUnpaid:"Tout le monde est à jour.",alerts:"Assurances à renouveler",noAlerts:"Aucune assurance n'expire dans 30 jours.",
@@ -429,7 +429,7 @@ ar:{dir:"rtl",
  ob1:"من أنت؟",ob1s:"يتكيّف التطبيق مع طريقة عملك.",coach:"مدرّب مستقل",coachS:"أسيّر تلاميذي وحدي",salle:"مسيّر قاعة",salleS:"عدة مدرّبين في قاعتي",
  ob2:"ما الرياضات؟",ob2s:"اختر رياضاتك من بين أكثر من 45 رياضة، وتتكيّف الفئات والأحزمة والأوزان والمراكز والمستويات.",
  ob3:"ناديك",club:"اسم القاعة أو النادي",you:"اسمك",fee:"الاشتراك الافتراضي (درهم)",next:"متابعة",back:"رجوع",finish:"إنشاء فضائي",pick:"اختر رياضة واحدة على الأقل.",
- nav:{billing:"الاشتراك",today:"اليوم",students:"التلاميذ",pay:"الاشتراكات",auto:"الرسائل التلقائية",sessions:"الحصص",coachs:"المدرّبون",leads:"الزوار",stock:"الستوك",settings:"الإعدادات"},
+ nav:{billing:"الاشتراك",today:"اليوم",students:"التلاميذ",pay:"الاشتراكات",auto:"الرسائل التلقائية",sessions:"الحصص",coachs:"المدرّبون",leads:"الزوار",stock:"الستوك",credits:"الكريدي",settings:"الإعدادات"},
  k:{active:"تلاميذ نشطون",paid:"مؤدّى",unpaid:"تجاوزوا الموعد",income:"الاشتراكات المحصَّلة"},of:"من",
  todayS:"حصص اليوم",noSess:"لا حصص اليوم. أضف برنامجك في «الحصص».",addItem:"أضف تمرينًا…",add:"إضافة",reuse:"استعمال آخر خطة",done:"منجز",students:"تلميذ",live:"جارية",
  remind:"تجاوزوا الموعد",noUnpaid:"الجميع أدّى اشتراكه.",alerts:"تأمين يجب تجديده",noAlerts:"لا تأمين ينتهي خلال 30 يومًا.",
@@ -460,7 +460,7 @@ en:{dir:"ltr",
  ob1:"Who are you?",ob1s:"The app adapts to how you work.",coach:"Independent coach",coachS:"I manage my students alone",salle:"Gym owner",salleS:"Several coaches in my gym",
  ob2:"Which sports?",ob2s:"Pick your sports from more than 45. Categories, belts, weights, positions and levels adapt.",
  ob3:"Your club",club:"Gym or club name",you:"Your name",fee:"Default fee (MAD)",next:"Continue",back:"Back",finish:"Create my space",pick:"Pick at least one sport.",
- nav:{billing:"Subscription",today:"Today",students:"Students",pay:"Fees",auto:"Auto messages",sessions:"Sessions",coachs:"Coaches",leads:"Prospects",stock:"Stock",settings:"Settings"},
+ nav:{billing:"Subscription",today:"Today",students:"Students",pay:"Fees",auto:"Auto messages",sessions:"Sessions",coachs:"Coaches",leads:"Prospects",stock:"Stock",credits:"Credits",settings:"Settings"},
  k:{active:"Active students",paid:"Up to date",unpaid:"Past due",income:"Fees collected"},of:"of",
  todayS:"Today's sessions",noSess:"No session today. Add your timetable in “Sessions”.",addItem:"Add an exercise…",add:"Add",reuse:"Reuse last plan",done:"done",students:"students",live:"Now",
  remind:"Past due",noUnpaid:"Everyone is up to date.",alerts:"Insurance to renew",noAlerts:"No insurance expires within 30 days.",
@@ -686,7 +686,7 @@ const isSalle=()=>S.setup.role==="salle"||((S.data&&S.data.coachs)||[]).length>1
 const isCoach=()=>S.mode==="live"&&S.role==="coach";
 const statusPill=m=>{const L=t(),s=stage(m);return s==="frozen"?`<span class="pill p-sky">${L.frozenS}</span>`:s==="paid"?`<span class="pill p-ok">${L.paidS}</span>`:s==="late"?`<span class="pill p-bad">${L.lateS}</span>`:`<span class="pill p-warn">${L.unpaidS}</span>`};
 
-const ic={stock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>',
+const ic={credits:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>',stock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>',
  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  billing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg>',
@@ -738,7 +738,7 @@ function vOnboard(){const L=t(),o=S.ob;
 const Q={q:"",coach:"",cat:"",st:"all"};
 const hasClasses=()=>S.setup.sports.some(k=>SP[k]&&!SP[k].open);
 const locked=()=>S.mode==="live"&&!!S.setup&&!["paid","trial"].includes(subState().k);
-const tabs=()=>isCoach()?(locked()?["settings"]:[...(hasClasses()?["today"]:[]),"students",...(hasClasses()?["sessions"]:[]),"settings"]):locked()?["billing","settings"]:["dash",...(hasClasses()?["today"]:[]),"students","pay","auto",...(hasClasses()?["sessions"]:[]),"coachs","leads","stock","billing","settings"];
+const tabs=()=>isCoach()?(locked()?["settings"]:[...(hasClasses()?["today"]:[]),"students",...(hasClasses()?["sessions"]:[]),"settings"]):locked()?["billing","settings"]:["dash",...(hasClasses()?["today"]:[]),"students","pay","auto",...(hasClasses()?["sessions"]:[]),"coachs","leads","stock","credits","billing","settings"];
 function navHTML(){const L=t();const un=S.data.members.filter(m=>["unpaid","late"].includes(stage(m))).length;
  return tabs().map(k=>`<button class="nav-i ${S.tab===k?"on":""}" data-tab="${k}">${ic[k]}<span>${L.nav[k]}</span>${k==="pay"&&un?`<span class="cnt num">${un}</span>`:""}</button>`).join("")}
 function vApp(){const L=t(),st=S.setup;if(!tabs().includes(S.tab))S.tab=tabs()[0];
@@ -750,7 +750,7 @@ function vApp(){const L=t(),st=S.setup;if(!tabs().includes(S.tab))S.tab=tabs()[0
   <div class="main"><div class="topbar"><div><h1>${L.nav[S.tab]}</h1>${sub?`<div class="sub num">${sub}</div>`:""}</div>${clubSwitch()}<span class="grow"></span>${isCoach()?"":subBadge()}${netBadge()}${right}</div>
   ${S.mode==="live"&&!isCoach()&&subState().k==="trial"&&S.tab!=="billing"?`<div style="margin:12px 16px 0;padding:10px 14px;border-radius:14px;background:var(--sky-soft);color:var(--fg);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:200px">🎁 ${L.trialBar.replace("{d}",subState().d)}</b><button class="btn btn-sm btn-p" data-act="go-bill">${L.trialGo}</button></div>`:""}
   ${S.mode==="demo"?`<div style="margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:#fff4d4;border:1.5px solid #f5c84c;color:#3b3220;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:200px">👀 ${L.demoBar}</b><button class="btn btn-sm btn-p" data-act="demo-login">🔑 ${L.demoLogin}</button><button class="btn btn-sm" data-act="demo-exit">${L.demoGo}</button></div>`:""}
-  <div class="content" id="content">${({billing:tBilling,dash:tDash,today:tToday,students:tStudents,pay:tPay,auto:tAuto,sessions:tSessions,coachs:tCoachs,leads:tLeads,stock:tStock,settings:tSettings})[S.tab]()}</div></div>
+  <div class="content" id="content">${({billing:tBilling,dash:tDash,today:tToday,students:tStudents,pay:tPay,auto:tAuto,sessions:tSessions,coachs:tCoachs,leads:tLeads,stock:tStock,credits:tCred,settings:tSettings})[S.tab]()}</div></div>
   <nav class="tabbar">${navMobile()}</nav></div>`}
 
 function kpis(){const L=t(),act=S.data.members.filter(m=>!m.frozen),ok=act.filter(m=>stage(m)==="paid");
@@ -1336,6 +1336,50 @@ function kitField(id){if(isCoach())return "";const st=SK();if(!st.items.length)r
  <label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:600"><input type="checkbox" id="m-kitpaid" checked style="width:auto;margin:0"> ${W.pd}</label></div>`}
 function kitSave(ov,mid){const sel=ov.querySelector("#m-kit");if(!sel||!sel.value)return;const st=SK(),it=st.items.find(x=>x.id===sel.value);if(!it||(+it.qty||0)<1)return;
  it.qty=(+it.qty||0)-1;st.moves.push({id:uid(),date:TODAY,item:it.id,qty:1,price:+it.sell||0,buy:+it.buy||0,mid,name:"",tel:"",paid:!!ov.querySelector("#m-kitpaid")?.checked})}
+/* ---- Crédits (inscription + tenue, avance, reste) ---- */
+function CRS(){const st=SK();st.credits=st.credits||[];return st.credits}
+const cTot=c=>(+c.ins||0)+(+c.kit||0),cPaid=c=>(c.pays||[]).reduce((a,p)=>a+(+p.a||0),0),cRest=c=>Math.max(0,cTot(c)-cPaid(c));
+function crT(){return {fr:{t:"Crédits",add:"+ Nouveau crédit",who:"Élève",ins:"Prix d'inscription (DH)",kit:"Prix de la tenue (DH)",kitSel:"Tenue du stock (optionnel)",noKit:"— Sans tenue",tot:"Total",adv:"Avance",rest:"Crédit restant",pays:"Versements (date · montant)",addPay:"+ Versement",amt:"Montant (DH)",date:"Date",advQ:"Avance payée maintenant (DH)",none:"Aucun crédit pour le moment.",ext:"Externe",member:"Élève du club",extN:"Nom",extP:"Téléphone",save:"Enregistrer",cancel:"Annuler",del:"Supprimer",rcpt:"Reçu",sumRest:"Total des crédits restants",sumTot:"Total facturé",sumAdv:"Total encaissé",done:"Soldé ✓",note:"Total = inscription + tenue. Le crédit restant se calcule tout seul."},
+ ar:{t:"الكريدي",add:"+ كريدي جديد",who:"التلميذ",ins:"ثمن الانخراط (درهم)",kit:"ثمن التونية (درهم)",kitSel:"التونية من الستوك (اختياري)",noKit:"— بلا تونية",tot:"المجموع",adv:"التسبيق",rest:"الكريدي الباقي",pays:"الدفعات (التاريخ · المبلغ)",addPay:"+ دفعة",amt:"المبلغ (درهم)",date:"التاريخ",advQ:"شحال عطاك دابا (التسبيق)",none:"ما كاين حتى كريدي دابا.",ext:"من برا",member:"تلميذ فالكلوب",extN:"السمية",extP:"التيليفون",save:"حفظ",cancel:"إلغاء",del:"مسح",rcpt:"وصل",sumRest:"مجموع الكريدي الباقي",sumTot:"مجموع اللي تحسب",sumAdv:"مجموع اللي دخل",done:"خلص كلشي ✓",note:"المجموع = الانخراط + التونية. الكريدي الباقي كيتحسب بوحدو."},
+ en:{t:"Credits",add:"+ New credit",who:"Student",ins:"Registration price (DH)",kit:"Kit price (DH)",kitSel:"Kit from stock (optional)",noKit:"— No kit",tot:"Total",adv:"Advance",rest:"Credit left",pays:"Payments (date · amount)",addPay:"+ Payment",amt:"Amount (DH)",date:"Date",advQ:"Advance paid now (DH)",none:"No credits yet.",ext:"External",member:"Club member",extN:"Name",extP:"Phone",save:"Save",cancel:"Cancel",del:"Delete",rcpt:"Receipt",sumRest:"Total credit left",sumTot:"Total billed",sumAdv:"Total collected",done:"Fully paid ✓",note:"Total = registration + kit. Credit left is computed automatically."}}[S.lang==="fr"?"fr":S.lang==="en"?"en":"ar"]}
+function tCred(){const X=crT(),cs=CRS().slice().sort((a,b)=>cRest(b)-cRest(a)||(b.date||"").localeCompare(a.date||"")),fm=n=>(+n||0).toLocaleString("fr-FR")+" DH";
+ const who=c=>{const m=c.mid&&S.data.members.find(x=>x.id===c.mid);return m?esc(m.name):`${esc(c.name||"—")} <span class="pill p-warn">${X.ext}</span>`};
+ return `<div class="kpis"><div class="kpi"><small>${X.sumRest}</small><div class="num" style="color:var(--bad)">${fm(cs.reduce((a,c)=>a+cRest(c),0))}</div></div><div class="kpi"><small>${X.sumTot}</small><div class="num">${fm(cs.reduce((a,c)=>a+cTot(c),0))}</div></div><div class="kpi"><small>${X.sumAdv}</small><div class="num" style="color:var(--ok)">${fm(cs.reduce((a,c)=>a+cPaid(c),0))}</div></div></div>
+ <div class="panel"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px 4px"><h3 style="margin:0;flex:1">💳 ${X.t} <span class="note">· ${X.note}</span></h3><button class="btn btn-sm btn-p" data-cr="new">${X.add}</button></div>
+ ${cs.length?`<div class="tw"><table><thead><tr><th>${X.who}</th><th>${X.tot}</th><th>${X.adv}</th><th>${X.rest}</th><th>${X.pays}</th><th></th></tr></thead><tbody>${cs.map(c=>`<tr><td><b>${who(c)}</b>${c.tel?`<div class="note num">${esc(c.tel)}</div>`:""}<div class="note">${(+c.ins||0)?X.ins.replace(" (DH)","").replace(" (درهم)","")+": "+fm(c.ins):""}${(+c.kit||0)?" · 👕 "+fm(c.kit):""}</div></td>
+  <td class="num">${fm(cTot(c))}</td><td class="num" style="color:var(--ok)">${fm(cPaid(c))}</td><td class="num" style="font-weight:800;color:${cRest(c)?"var(--bad)":"var(--ok)"}">${cRest(c)?fm(cRest(c)):X.done}</td>
+  <td>${(c.pays||[]).map((p,k)=>`<div style="display:flex;gap:6px;align-items:center;white-space:nowrap;padding:2px 0"><span class="num">📅 ${fmt(p.d)}</span><b class="num">${fm(p.a)}</b><button class="btn btn-sm" data-cr="rcpt" data-id="${c.id}" data-k="${k}" title="${X.rcpt}">🧾</button><button class="btn btn-sm" data-cr="delpay" data-id="${c.id}" data-k="${k}" aria-label="${X.del}">×</button></div>`).join("")||"—"}</td>
+  <td style="white-space:nowrap">${cRest(c)?`<button class="btn btn-sm btn-p" data-cr="pay" data-id="${c.id}">${X.addPay}</button> `:""}<button class="btn btn-sm" data-cr="del" data-id="${c.id}" aria-label="${X.del}">🗑</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">${X.none}</div>`}</div>`}
+function crNew(){const X=crT(),st=SK(),cs=CRS();
+ const body=`<div class="fld full"><label>${X.who}</label><div class="seg"><button type="button" data-crw="m" class="on">${X.member}</button><button type="button" data-crw="x">${X.ext}</button></div></div>
+ <div class="fld full" id="cr-wm"><select id="sk-m"><option value="">—</option>${S.data.members.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join("")}</select></div>
+ <div class="full" id="cr-wx" style="display:none;grid-template-columns:1fr 1fr;gap:0 14px"><div class="fld"><label>${X.extN}</label><input id="sk-n"></div><div class="fld"><label>${X.extP}</label><input id="sk-t" inputmode="tel"></div></div>
+ <div class="fld"><label>${X.ins}</label><input id="sk-ins" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+ <div class="fld"><label>${X.kit}</label><input id="sk-kit" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+ ${st.items.length?`<div class="fld full"><label>${X.kitSel}</label><select id="sk-it"><option value="">${X.noKit}</option>${st.items.map(i=>`<option value="${i.id}" ${(+i.qty||0)<=0?"disabled":""}>${esc(i.name+(i.size?" · "+i.size:""))} · ${+i.sell||0} DH (${+i.qty||0})</option>`).join("")}</select></div>`:""}
+ <div class="fld full"><label>${X.advQ}</label><input id="sk-adv" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+ <div class="full" id="cr-sum" style="margin-top:8px;padding:12px;border-radius:12px;background:var(--surface2,#0001);font-weight:700"></div>`;
+ skModal("💳 "+X.add.replace("+ ",""),body,ov=>{const g=k=>ov.querySelector("#sk-"+k),ext=ov.querySelector("#cr-wx").style.display!=="none",m=ext?null:g("m").value,nm=ext?(g("n").value||"").trim():"";
+  if(!ext&&!m)return X.who;if(ext&&!nm)return X.extN;const ins=+g("ins").value||0,kit=+g("kit").value||0;if(ins+kit<=0)return X.tot;
+  const itId=g("it")?g("it").value:"",it=itId&&st.items.find(x=>x.id===itId);if(it){if((+it.qty||0)<1)return X.kitSel;it.qty=(+it.qty||0)-1;st.moves.push({id:uid(),date:TODAY,item:it.id,qty:1,price:kit,buy:+it.buy||0,mid:m||null,name:nm,tel:ext?(g("t").value||"").trim():"",paid:false})}
+  const adv=Math.min(+g("adv").value||0,ins+kit);cs.push({id:uid(),date:TODAY,mid:m||null,name:nm,tel:ext?(g("t").value||"").trim():"",ins,kit,item:itId||null,pays:adv>0?[{d:TODAY,a:adv}]:[]})});
+ const ov=document.getElementById("ov"),q=k=>ov.querySelector("#sk-"+k);
+ const sum=()=>{const tot=(+q("ins").value||0)+(+q("kit").value||0),a=+q("adv").value||0;ov.querySelector("#cr-sum").innerHTML=`${X.tot}: <span class="num">${tot} DH</span> − ${X.adv}: <span class="num">${a} DH</span> = <span class="num" style="color:var(--bad)">${X.rest}: ${Math.max(0,tot-a)} DH</span>`};
+ ["ins","kit","adv"].forEach(k=>q(k).addEventListener("input",sum));if(q("it"))q("it").addEventListener("change",e=>{const it=st.items.find(x=>x.id===e.target.value);if(it)q("kit").value=+it.sell||0;sum()});
+ ov.querySelectorAll("[data-crw]").forEach(b=>b.onclick=()=>{ov.querySelectorAll("[data-crw]").forEach(x=>x.classList.toggle("on",x===b));const x=b.dataset.crw==="x";ov.querySelector("#cr-wm").style.display=x?"none":"";ov.querySelector("#cr-wx").style.display=x?"grid":"none"});sum()}
+function crPay(id){const X=crT(),c=CRS().find(x=>x.id===id);if(!c)return;
+ skModal("💳 "+X.addPay.replace("+ ",""),`<p class="full note" style="margin:0">${X.tot}: <b>${cTot(c)} DH</b> · ${X.adv}: <b>${cPaid(c)} DH</b> · ${X.rest}: <b style="color:var(--bad)">${cRest(c)} DH</b></p>
+ <div class="fld"><label>${X.amt}</label><input id="sk-a" type="number" inputmode="numeric" min="1" value="${cRest(c)}"></div><div class="fld"><label>${X.date}</label><input id="sk-d" type="date" max="${TODAY}" value="${TODAY}"></div>`,ov=>{const a=+ov.querySelector("#sk-a").value||0;if(a<=0)return X.amt;c.pays=c.pays||[];c.pays.push({d:ov.querySelector("#sk-d").value||TODAY,a:Math.min(a,cRest(c))})})}
+function crRcpt(id,k){const X=crT(),c=CRS().find(x=>x.id===id);if(!c)return;const p=c.pays[k],mb=c.mid&&S.data.members.find(x=>x.id===c.mid),rtl=S.lang==="ar",upTo=c.pays.slice(0,k+1).reduce((a,x)=>a+(+x.a||0),0),w=window.open("","_blank");if(!w)return;
+ w.document.write(`<!doctype html><html dir="${rtl?"rtl":"ltr"}"><head><meta charset="utf-8"><title>${X.rcpt}</title><style>body{font:15px Arial,sans-serif;max-width:420px;margin:24px auto;color:#111}table{width:100%;border-collapse:collapse;margin-top:14px}td{padding:7px 4px;border-bottom:1px solid #ddd}td:last-child{text-align:end;font-weight:700}</style></head><body>
+ <h2 style="margin:0">${esc(S.setup.club||"")}</h2><div>${X.rcpt} · ${fmt(p.d)}</div><table><tr><td>${X.who}</td><td>${esc(mb?mb.name:c.name||"")}</td></tr>
+ ${(+c.ins||0)?`<tr><td>${X.ins.replace(" (DH)","").replace(" (درهم)","")}</td><td>${c.ins} DH</td></tr>`:""}${(+c.kit||0)?`<tr><td>${X.kit.replace(" (DH)","").replace(" (درهم)","")}</td><td>${c.kit} DH</td></tr>`:""}
+ <tr><td>${X.tot}</td><td>${cTot(c)} DH</td></tr><tr><td>${X.amt.replace(" (DH)","").replace(" (درهم)","")}</td><td style="font-size:20px">${p.a} DH</td></tr><tr><td>${X.adv}</td><td>${upTo} DH</td></tr><tr><td>${X.rest}</td><td>${Math.max(0,cTot(c)-upTo)} DH</td></tr></table>
+ <p style="margin-top:40px">${rtl?"التوقيع":"Signature"} : ____________</p><script>print()<\/script></body></html>`);w.document.close()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cr]");if(!b)return;const a=b.dataset.cr,id=b.dataset.id,cs=CRS();
+ if(a==="new")crNew();else if(a==="pay")crPay(id);else if(a==="rcpt")crRcpt(id,+b.dataset.k);
+ else if(a==="delpay"){const c=cs.find(x=>x.id===id);if(c&&confirm(crT().del+" ?")){c.pays.splice(+b.dataset.k,1);save();render()}}
+ else if(a==="del"){const i=cs.findIndex(x=>x.id===id);if(i>=0&&confirm(crT().del+" ?")){cs.splice(i,1);save();render()}}});
 function waHelp(msg){return `https://wa.me/${SALAPRO_WA}?text=${encodeURIComponent(msg)}`}
 function vAuth(){const L=t(),up=AUTHMODE==="signup";
  if(AUTHMODE==="forgot"||AUTHMODE==="reset"){const fg=AUTHMODE==="forgot";return `<div class="auth"><form class="card" id="authF" novalidate>
