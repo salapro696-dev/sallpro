@@ -789,7 +789,7 @@ function rowUnpaid(m){const L=t();return `<div class="lrow">${avH(m)}<div class=
 function filtered(){const q=Q.q.trim().toLowerCase();return S.data.members.filter(m=>(!q||m.name.toLowerCase().includes(q)||(m.parent||"").includes(q))&&(!Q.coach||m.coach===Q.coach)&&(Q.cat===""||(m.sport+"|"+m.cat)===Q.cat)&&(Q.st==="all"||(Q.st==="paid"?stage(m)==="paid":["unpaid","late"].includes(stage(m)))))}
 function tStudents(){const L=t(),rows=filtered();
  const catOpts=S.setup.sports.flatMap(s=>SP[s].cats.map((c,k)=>`<option value="${s}|${k}" ${Q.cat===s+"|"+k?"selected":""}>${S.setup.sports.length>1?lab(SP[s].name)+" · ":""}${lab(c)}</option>`)).join("");
- const cv=isCoach();return `${cv?"":expBar("st")}<div class="tools">${isSalle()&&!cv?`<select id="f-coach" aria-label="${L.coachL}"><option value="">${L.allC}</option>${S.data.coachs.map(c=>`<option value="${c.id}" ${Q.coach===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>`:""}
+ const cv=isCoach();return `${cv?"":expBar("st")}${cv?"":perSummary()}<div class="tools">${isSalle()&&!cv?`<select id="f-coach" aria-label="${L.coachL}"><option value="">${L.allC}</option>${S.data.coachs.map(c=>`<option value="${c.id}" ${Q.coach===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>`:""}
  <select id="f-cat" aria-label="${L.cat}"><option value="">${L.allCat}</option>${catOpts}</select>
  ${cv?"":`<div class="seg">${[["all",L.all],["paid",L.paidS],["unpaid",L.unpaidS]].map(x=>`<button data-st="${x[0]}" class="${Q.st===x[0]?"on":""}">${x[1]}</button>`).join("")}</div>`}
  <span class="note num" style="margin-inline-start:auto">${rows.length} ${L.students}</span></div>
@@ -1381,6 +1381,20 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-cr]");if(!
  if(a==="new")crNew();else if(a==="pay")crPay(id);else if(a==="rcpt")crRcpt(id,+b.dataset.k);
  else if(a==="delpay"){const c=cs.find(x=>x.id===id);if(c&&confirm(crT().del+" ?")){c.pays.splice(+b.dataset.k,1);save();render()}}
  else if(a==="del"){const i=cs.findIndex(x=>x.id===id);if(i>=0&&confirm(crT().del+" ?")){cs.splice(i,1);save();render()}}});
+/* Résumé par type d'abonnement (1 mois, 3 mois, 6 mois, 1 an) */
+function perSummary(){const lg=S.lang==="fr"?"fr":S.lang==="en"?"en":"ar",Y=YR(),
+ X={fr:{t:"📊 Abonnements par durée",ty:"Type",ins:"Élèves inscrits",np:"Paiements "+Y,tot:"Total payé "+Y,all:"Total",per:{1:"1 mois",2:"2 mois",3:"3 mois",6:"6 mois",12:"1 an"}},
+  ar:{t:"📊 الاشتراكات حسب المدة",ty:"النوع",ins:"التلاميذ المسجلين",np:"الخلاصات "+Y,tot:"المجموع المدفوع "+Y,all:"المجموع",per:{1:"شهر",2:"شهرين",3:"3 شهور",6:"6 شهور",12:"عام"}},
+  en:{t:"📊 Subscriptions by duration",ty:"Type",ins:"Members",np:"Payments "+Y,tot:"Total paid "+Y,all:"Total",per:{1:"1 month",2:"2 months",3:"3 months",6:"6 months",12:"1 year"}}}[lg];
+ const M=S.data.members,rows={};const r=k=>rows[k]=rows[k]||{n:0,p:0,s:0};
+ M.forEach(m=>{if(!m.frozen)r(nMonths(m)).n++});
+ S.data.payments.forEach(p=>{if((p.type||"cot")!=="cot"||(p.date||"").slice(0,4)!==Y)return;const m=M.find(x=>x.id===p.mid);const k=m?nMonths(m):1;const o=r(k);o.p++;o.s+=+p.amount||0});
+ const ks=Object.keys(rows).map(Number).sort((a,b)=>b-a);if(!ks.length)return "";
+ const T=ks.reduce((a,k)=>({n:a.n+rows[k].n,p:a.p+rows[k].p,s:a.s+rows[k].s}),{n:0,p:0,s:0}),f=n=>n.toLocaleString("fr-FR");
+ return `<details class="panel" style="margin-bottom:14px" ${S.perOpen?"open":""} data-peropen><summary style="cursor:pointer;padding:14px 16px;font-weight:800">${X.t} · <span class="num" style="color:var(--ok)">${f(T.s)} ${t().dh}</span></summary><div class="tw"><table><thead><tr><th>${X.ty}</th><th>${X.ins}</th><th>${X.np}</th><th>${X.tot}</th></tr></thead><tbody>
+ ${ks.map(k=>`<tr><td><b>${X.per[k]||k+" mois"}</b></td><td class="num">${rows[k].n}</td><td class="num">${rows[k].p}</td><td class="num"><b>${f(rows[k].s)}</b> ${t().dh}</td></tr>`).join("")}
+ <tr style="background:var(--surface2,#0001)"><td><b>${X.all}</b></td><td class="num"><b>${T.n}</b></td><td class="num"><b>${T.p}</b></td><td class="num" style="font-size:1.1em"><b>${f(T.s)}</b> ${t().dh}</td></tr></tbody></table></div></details>`}
+document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("[data-peropen]"))S.perOpen=e.target.open},true);
 function waHelp(msg){return `https://wa.me/${SALAPRO_WA}?text=${encodeURIComponent(msg)}`}
 function vAuth(){const L=t(),up=AUTHMODE==="signup";
  if(AUTHMODE==="forgot"||AUTHMODE==="reset"){const fg=AUTHMODE==="forgot";return `<div class="auth"><form class="card" id="authF" novalidate>
