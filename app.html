@@ -382,8 +382,8 @@ const BELTS=[{fr:"Blanche",ar:"أبيض",en:"White",c:"#f4f4f4"},{fr:"Jaune",ar:
 const beltOrder=sp=>sp==="tkd"?[0,1,2,3,4,7,5,8,9,6]:[0,1,2,3,4,5,6];
 const beltBg=b=>!b.s?b.c:b.n>1?`linear-gradient(90deg,${b.c} 0 52%,${b.s} 52% 62%,${b.c} 62% 70%,${b.s} 70% 80%,${b.c} 80%)`:`linear-gradient(90deg,${b.c} 0 60%,${b.s} 60% 74%,${b.c} 74%)`;
 const WEIGHT=U(["-45 kg","-54 kg","-63 kg","-71 kg","-80 kg","+80 kg"]);
-const PLANS=[{fr:"Mensuel",ar:"شهري",en:"Monthly"},{fr:"Trimestriel (3 mois)",ar:"كل 3 أشهر",en:"Quarterly (3 months)"},{fr:"Annuel",ar:"سنوي",en:"Yearly"},{fr:"Semestriel (6 mois)",ar:"كل 6 أشهر",en:"Half-yearly (6 months)"}];
-const PERS=[PLANS[0],PLANS[1],PLANS[3],PLANS[2]],PERM=[1,3,6,12];
+const PLANS=[{fr:"Mensuel",ar:"شهري",en:"Monthly"},{fr:"Trimestriel (3 mois)",ar:"كل 3 أشهر",en:"Quarterly (3 months)"},{fr:"Annuel",ar:"سنوي",en:"Yearly"},{fr:"Semestriel (6 mois)",ar:"كل 6 أشهر",en:"Half-yearly (6 months)"},{fr:"Bimestriel (2 mois)",ar:"كل شهرين",en:"Every 2 months"},{fr:"À la séance",ar:"بالحصة",en:"Per session"}];
+const PERS=[PLANS[0],PLANS[1],PLANS[3],PLANS[2],PLANS[4],PLANS[5]],PERM=[1,3,6,12,2,1];
 const TPL={
  belt:{fr:["Échauffement 10 min","Étirements","Techniques de pied","Poomsae / Kata","Combat","Retour au calme"],ar:["إحماء 10 دقائق","تمديد","تقنيات الأرجل","بومسي / كاتا","نزال","تهدئة"],en:["Warm-up 10 min","Stretching","Kicking drills","Poomsae / Kata","Sparring","Cool-down"]},
  weight:{fr:["Corde à sauter","Shadow boxing","Pattes d'ours","Sac","Gainage"],ar:["نط الحبل","ملاكمة الظل","وسادات المدرب","الكيس","تمارين البطن"],en:["Jump rope","Shadow boxing","Pad work","Heavy bag","Core"]},
@@ -547,7 +547,7 @@ const partSum=m=>{const ps=S.data.payments.map((p,i)=>({p,i})).filter(x=>x.p.mid
 const resteOf=m=>{const ps=partSum(m);return ps>0?Math.max(0,(+m.fee||0)-ps):0};
 const METH=[["cash",{fr:"Espèces",ar:"نقداً",en:"Cash"}],["vir",{fr:"Virement",ar:"تحويل",en:"Transfer"}],["card",{fr:"Carte",ar:"بطاقة",en:"Card"}],["other",{fr:"Autre",ar:"أخرى",en:"Other"}]];
 const methName=k=>{const x=METH.find(y=>y[0]===k);return x?lab(x[1]):""};
-const nMonths=m=>SP[m.sport]?.kind==="plan"?([1,3,12,6][m.formule||0]||1):(PERM[m.per||0]||1);
+const nMonths=m=>SP[m.sport]?.kind==="plan"?([1,3,12,6,2,1][m.formule||0]||1):(PERM[m.per||0]||1),isSeance=m=>SP[m.sport]?.kind==="plan"?+m.formule===5:+m.per===5,perKey=m=>isSeance(m)?"s":nMonths(m);
 const ymAdd=(ym,k)=>{let [y,mo]=ym.split("-").map(Number);mo+=k;y+=Math.floor((mo-1)/12);mo=((mo-1)%12+12)%12+1;return y+"-"+String(mo).padStart(2,"0")};
 const covEnd=m=>{let e=null;S.data.payments.forEach(p=>{if(p.mid===m.id&&(p.type||"cot")==="cot"&&!p.part&&p.month){const x=ymAdd(p.month,+p.nm||nMonths(m));if(!e||x>e)e=x}});return e};
 const monthPaid=(m,ym)=>S.data.payments.some(p=>{if(p.mid!==m.id||(p.type||"cot")!=="cot"||p.part)return false;const f=p.month||p.date.slice(0,7),n=+p.nm||nMonths(m);return ym>=f&&ym<ymAdd(f,n)});
@@ -571,7 +571,7 @@ function autoCat(sport,b){const c=SP[sport]?.cats,a=yAge(b);if(!c||a==null)retur
 const isSelf=m=>{const a=ageOf(m.birth);if(a!=null)return !!(SP[m.sport]?.open||a>=18);return !!(SP[m.sport]?.open||ADULT.includes((SP[m.sport]?.cats||[])[m.cat]?.fr))};
 const recip=m=>isSelf(m)?(m.phone||m.parent):(m.parent||m.phone);
 const isPaid=id=>{const m=S.data.members.find(x=>x.id===id);return m&&dueOf(m)>TODAY};
-const stage=m=>{if(m.frozen)return"frozen";const d=dueOf(m);if(d>TODAY)return"paid";return diffDays(TODAY,d)>3?"late":"unpaid"};
+const stage=m=>{if(m.frozen)return"frozen";if(isSeance(m))return"paid";const d=dueOf(m);if(d>TODAY)return"paid";return diffDays(TODAY,d)>3?"late":"unpaid"};
 
 const coachOf=id=>S.data.coachs.find(c=>c.id===id)||S.data.coachs[0];
 const ini=n=>n.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
@@ -668,7 +668,7 @@ function printCards(list){const L=t(),club=esc(S.setup.club||"");
  </style></head><body><div class="bar"><button onclick="print()">Imprimer / Enregistrer en PDF</button></div><div class="g">${list.map(card).join("")}</div></body></html>`);w.document.close()}
 const waNum=p=>{let d=(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="212"+d.slice(1);return d};
 const monthName=()=>t().months[now.getMonth()];
-const PERW={fr:{3:"trimestre",6:"semestre",12:"année"},ar:{3:"3 أشهر",6:"6 أشهر",12:"سنة"},en:{3:"quarter",6:"half-year",12:"year"}};
+const PERW={fr:{2:"2 mois",3:"trimestre",6:"semestre",12:"année"},ar:{2:"شهرين",3:"3 أشهر",6:"6 أشهر",12:"سنة"},en:{2:"2 months",3:"quarter",6:"half-year",12:"year"}};
 const feeTxt=(m,lg)=>{const k=nMonths(m),w=(PERW[lg]||PERW.fr)[k];return m.fee+(lg==="ar"?" درهم":lg==="en"?" MAD":" DH")+(w?" / "+w:"")};
 const MT=(lg,type,m,date)=>(isSelf(m)?T[lg].mA:T[lg].m)[type](m.name.split(" ")[0],fmt(date),feeTxt(m,lg),S.setup.club);
 const cardURL=m=>m.ptoken?"sallpro.com/parent?k="+m.ptoken:"";
@@ -912,9 +912,9 @@ function dynFields(sid,m){const L=t(),sp=SP[sid];let det="";
  if(sp.kind==="belt")det=`<div class="fld"><label for="m-belt">${L.belt}</label><select id="m-belt">${beltOrder(sid).map(i=>`<option value="${i}" ${+m.belt===i?"selected":""}>${lab(BELTS[i])}</option>`).join("")}</select></div>`;
  if(sp.kind==="pos")det=`<div class="fld"><label for="m-pos">${L.pos}</label><select id="m-pos">${opt(sp.pos,m.pos)}</select></div>`;
  if(sp.kind==="weight")det=`<div class="fld"><label for="m-weight">${L.weight}</label><select id="m-weight">${opt(WEIGHT,m.weight)}</select></div>`;
- if(sp.kind==="plan")det=`<div class="fld"><label for="m-formule">${L.formule}</label><select id="m-formule">${[0,1,3,2].map(i=>`<option value="${i}" ${+m.formule===i?"selected":""}>${lab(PLANS[i])}</option>`).join("")}</select></div>`;
+ if(sp.kind==="plan")det=`<div class="fld"><label for="m-formule">${L.formule}</label><select id="m-formule">${[0,4,1,3,2,5].map(i=>`<option value="${i}" ${+m.formule===i?"selected":""}>${lab(PLANS[i])}</option>`).join("")}</select></div>`;
  if(sp.kind==="level")det=`<div class="fld"><label for="m-formule">${L.level}</label><select id="m-formule">${opt(NIV,m.formule)}</select></div>`;
- if(sp.kind!=="plan")det+=`<div class="fld"><label for="m-per">${L.formule}</label><select id="m-per">${opt(PERS,m.per||0)}</select></div>`;
+ if(sp.kind!=="plan")det+=`<div class="fld"><label for="m-per">${L.formule}</label><select id="m-per">${[0,4,1,2,3,5].map(i=>`<option value="${i}" ${+(m.per||0)===i?"selected":""}>${lab(PERS[i])}</option>`).join("")}</select></div>`;
  return `<div class="fld"><label for="m-cat">${L.cat}</label><select id="m-cat">${opt(sp.cats,m.cat)}</select></div>${det}`}
 const sportOpts=(sel,cls)=>S.setup.sports.filter(k=>!cls||!SP[k].open).map(s=>`<option value="${s}" ${sel===s?"selected":""}>${lab(SP[s].name)}</option>`).join("");
 const coachOpts=sel=>S.data.coachs.map(c=>`<option value="${c.id}" ${sel===c.id?"selected":""}>${esc(c.name)}${SP[c.sport]?" · "+lab(SP[c.sport].name):""}</option>`).join("");
@@ -1383,13 +1383,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-cr]");if(!
  else if(a==="del"){const i=cs.findIndex(x=>x.id===id);if(i>=0&&confirm(crT().del+" ?")){cs.splice(i,1);save();render()}}});
 /* Résumé par type d'abonnement (1 mois, 3 mois, 6 mois, 1 an) */
 function perSummary(){const lg=S.lang==="fr"?"fr":S.lang==="en"?"en":"ar",Y=YR(),
- X={fr:{t:"📊 Abonnements par durée",ty:"Type",ins:"Élèves inscrits",np:"Paiements "+Y,tot:"Total payé "+Y,all:"Total",per:{1:"1 mois",2:"2 mois",3:"3 mois",6:"6 mois",12:"1 an"}},
-  ar:{t:"📊 الاشتراكات حسب المدة",ty:"النوع",ins:"التلاميذ المسجلين",np:"الخلاصات "+Y,tot:"المجموع المدفوع "+Y,all:"المجموع",per:{1:"شهر",2:"شهرين",3:"3 شهور",6:"6 شهور",12:"عام"}},
-  en:{t:"📊 Subscriptions by duration",ty:"Type",ins:"Members",np:"Payments "+Y,tot:"Total paid "+Y,all:"Total",per:{1:"1 month",2:"2 months",3:"3 months",6:"6 months",12:"1 year"}}}[lg];
+ X={fr:{t:"📊 Abonnements par durée",ty:"Type",ins:"Élèves inscrits",np:"Paiements "+Y,tot:"Total payé "+Y,all:"Total",per:{1:"1 mois",2:"2 mois",3:"3 mois",6:"6 mois",12:"1 an",s:"Séances"}},
+  ar:{t:"📊 الاشتراكات حسب المدة",ty:"النوع",ins:"التلاميذ المسجلين",np:"الخلاصات "+Y,tot:"المجموع المدفوع "+Y,all:"المجموع",per:{1:"شهر",2:"شهرين",3:"3 شهور",6:"6 شهور",12:"عام",s:"بالحصة"}},
+  en:{t:"📊 Subscriptions by duration",ty:"Type",ins:"Members",np:"Payments "+Y,tot:"Total paid "+Y,all:"Total",per:{1:"1 month",2:"2 months",3:"3 months",6:"6 months",12:"1 year",s:"Per session"}}}[lg];
  const M=S.data.members,rows={};const r=k=>rows[k]=rows[k]||{n:0,p:0,s:0};
- M.forEach(m=>{if(!m.frozen)r(nMonths(m)).n++});
- S.data.payments.forEach(p=>{if((p.type||"cot")!=="cot"||(p.date||"").slice(0,4)!==Y)return;const m=M.find(x=>x.id===p.mid);const k=m?nMonths(m):1;const o=r(k);o.p++;o.s+=+p.amount||0});
- const ks=Object.keys(rows).map(Number).sort((a,b)=>b-a);if(!ks.length)return "";
+ M.forEach(m=>{if(!m.frozen)r(perKey(m)).n++});
+ S.data.payments.forEach(p=>{if((p.type||"cot")!=="cot"||(p.date||"").slice(0,4)!==Y)return;const m=M.find(x=>x.id===p.mid);const k=m?perKey(m):1;const o=r(k);o.p++;o.s+=+p.amount||0});
+ const ks=Object.keys(rows).sort((a,b)=>(b==="s"?-1:+b)-(a==="s"?-1:+a));if(!ks.length)return "";
  const T=ks.reduce((a,k)=>({n:a.n+rows[k].n,p:a.p+rows[k].p,s:a.s+rows[k].s}),{n:0,p:0,s:0}),f=n=>n.toLocaleString("fr-FR");
  return `<details class="panel" style="margin-bottom:14px" ${S.perOpen?"open":""} data-peropen><summary style="cursor:pointer;padding:14px 16px;font-weight:800">${X.t} · <span class="num" style="color:var(--ok)">${f(T.s)} ${t().dh}</span></summary><div class="tw"><table><thead><tr><th>${X.ty}</th><th>${X.ins}</th><th>${X.np}</th><th>${X.tot}</th></tr></thead><tbody>
  ${ks.map(k=>`<tr><td><b>${X.per[k]||k+" mois"}</b></td><td class="num">${rows[k].n}</td><td class="num">${rows[k].p}</td><td class="num"><b>${f(rows[k].s)}</b> ${t().dh}</td></tr>`).join("")}
