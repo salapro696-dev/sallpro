@@ -398,7 +398,7 @@ fr:{dir:"ltr",
  ob1:"Vous êtes ?",ob1s:"L'application s'adapte à votre organisation.",coach:"Coach indépendant",coachS:"Je gère mes élèves seul",salle:"Gérant de salle",salleS:"Plusieurs coachs dans ma salle",
  ob2:"Quels sports ?",ob2s:"Choisissez vos sports parmi plus de 45. Catégories, ceintures, poids, postes et niveaux s'adaptent.",
  ob3:"Votre club",club:"Nom de la salle ou du club",you:"Votre nom",fee:"Cotisation par défaut (DH)",next:"Continuer",back:"Retour",finish:"Créer mon espace",pick:"Choisissez au moins un sport.",
- nav:{billing:"Abonnement",today:"Aujourd'hui",students:"Élèves",pay:"Cotisations",auto:"Messages auto",sessions:"Séances",coachs:"Coachs",leads:"Prospects",stock:"Stock",credits:"Crédits",settings:"Réglages"},
+ nav:{billing:"Abonnement",today:"Aujourd'hui",students:"Élèves",pay:"Cotisations",auto:"Messages auto",sessions:"Séances",coachs:"Coachs",leads:"Prospects",stock:"Stock",credits:"Crédits",expenses:"Dépenses",settings:"Réglages"},
  k:{active:"Élèves actifs",paid:"À jour",unpaid:"Échéance passée",income:"Cotisations encaissées"},of:"sur",
  todayS:"Séances du jour",noSess:"Aucune séance aujourd'hui. Ajoutez votre planning dans « Séances ».",addItem:"Ajouter un exercice…",add:"Ajouter",reuse:"Reprendre le dernier plan",done:"fait",students:"élèves",live:"En cours",
  remind:"Échéance passée",noUnpaid:"Tout le monde est à jour.",alerts:"Assurances à renouveler",noAlerts:"Aucune assurance n'expire dans 30 jours.",
@@ -429,7 +429,7 @@ ar:{dir:"rtl",
  ob1:"من أنت؟",ob1s:"يتكيّف التطبيق مع طريقة عملك.",coach:"مدرّب مستقل",coachS:"أسيّر تلاميذي وحدي",salle:"مسيّر قاعة",salleS:"عدة مدرّبين في قاعتي",
  ob2:"ما الرياضات؟",ob2s:"اختر رياضاتك من بين أكثر من 45 رياضة، وتتكيّف الفئات والأحزمة والأوزان والمراكز والمستويات.",
  ob3:"ناديك",club:"اسم القاعة أو النادي",you:"اسمك",fee:"الاشتراك الافتراضي (درهم)",next:"متابعة",back:"رجوع",finish:"إنشاء فضائي",pick:"اختر رياضة واحدة على الأقل.",
- nav:{billing:"الاشتراك",today:"اليوم",students:"التلاميذ",pay:"الاشتراكات",auto:"الرسائل التلقائية",sessions:"الحصص",coachs:"المدرّبون",leads:"الزوار",stock:"الستوك",credits:"الكريدي",settings:"الإعدادات"},
+ nav:{billing:"الاشتراك",today:"اليوم",students:"التلاميذ",pay:"الاشتراكات",auto:"الرسائل التلقائية",sessions:"الحصص",coachs:"المدرّبون",leads:"الزوار",stock:"الستوك",credits:"الكريدي",expenses:"المصاريف",settings:"الإعدادات"},
  k:{active:"تلاميذ نشطون",paid:"مؤدّى",unpaid:"تجاوزوا الموعد",income:"الاشتراكات المحصَّلة"},of:"من",
  todayS:"حصص اليوم",noSess:"لا حصص اليوم. أضف برنامجك في «الحصص».",addItem:"أضف تمرينًا…",add:"إضافة",reuse:"استعمال آخر خطة",done:"منجز",students:"تلميذ",live:"جارية",
  remind:"تجاوزوا الموعد",noUnpaid:"الجميع أدّى اشتراكه.",alerts:"تأمين يجب تجديده",noAlerts:"لا تأمين ينتهي خلال 30 يومًا.",
@@ -460,7 +460,7 @@ en:{dir:"ltr",
  ob1:"Who are you?",ob1s:"The app adapts to how you work.",coach:"Independent coach",coachS:"I manage my students alone",salle:"Gym owner",salleS:"Several coaches in my gym",
  ob2:"Which sports?",ob2s:"Pick your sports from more than 45. Categories, belts, weights, positions and levels adapt.",
  ob3:"Your club",club:"Gym or club name",you:"Your name",fee:"Default fee (MAD)",next:"Continue",back:"Back",finish:"Create my space",pick:"Pick at least one sport.",
- nav:{billing:"Subscription",today:"Today",students:"Students",pay:"Fees",auto:"Auto messages",sessions:"Sessions",coachs:"Coaches",leads:"Prospects",stock:"Stock",credits:"Credits",settings:"Settings"},
+ nav:{billing:"Subscription",today:"Today",students:"Students",pay:"Fees",auto:"Auto messages",sessions:"Sessions",coachs:"Coaches",leads:"Prospects",stock:"Stock",credits:"Credits",expenses:"Expenses",settings:"Settings"},
  k:{active:"Active students",paid:"Up to date",unpaid:"Past due",income:"Fees collected"},of:"of",
  todayS:"Today's sessions",noSess:"No session today. Add your timetable in “Sessions”.",addItem:"Add an exercise…",add:"Add",reuse:"Reuse last plan",done:"done",students:"students",live:"Now",
  remind:"Past due",noUnpaid:"Everyone is up to date.",alerts:"Insurance to renew",noAlerts:"No insurance expires within 30 days.",
@@ -687,7 +687,7 @@ const isSalle=()=>S.setup.role==="salle"||((S.data&&S.data.coachs)||[]).length>1
 const isCoach=()=>S.mode==="live"&&S.role==="coach";
 const statusPill=m=>{const L=t(),s=stage(m);return s==="frozen"?`<span class="pill p-sky">${L.frozenS}</span>`:s==="paid"?`<span class="pill p-ok">${L.paidS}</span>`:s==="late"?`<span class="pill p-bad">${L.lateS}</span>`:`<span class="pill p-warn">${L.unpaidS}</span>`};
 
-const ic={credits:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>',stock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>',
+const ic={expenses:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',credits:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>',stock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>',
  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  billing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2 2 4-4"/></svg>',
@@ -739,7 +739,7 @@ function vOnboard(){const L=t(),o=S.ob;
 const Q={q:"",coach:"",cat:"",st:"all"};
 const hasClasses=()=>S.setup.sports.some(k=>SP[k]&&!SP[k].open);
 const locked=()=>S.mode==="live"&&!!S.setup&&!["paid","trial"].includes(subState().k);
-const tabs=()=>isCoach()?(locked()?["settings"]:[...(hasClasses()?["today"]:[]),"students",...(hasClasses()?["sessions"]:[]),"settings"]):locked()?["billing","settings"]:["dash",...(hasClasses()?["today"]:[]),"students","pay","auto",...(hasClasses()?["sessions"]:[]),"coachs","leads","stock","credits","billing","settings"];
+const tabs=()=>isCoach()?(locked()?["settings"]:[...(hasClasses()?["today"]:[]),"students",...(hasClasses()?["sessions"]:[]),"settings"]):locked()?["billing","settings"]:["dash",...(hasClasses()?["today"]:[]),"students","pay","auto",...(hasClasses()?["sessions"]:[]),"coachs","leads","stock","credits","expenses","billing","settings"];
 function navHTML(){const L=t();const un=S.data.members.filter(m=>["unpaid","late"].includes(stage(m))).length;
  return tabs().map(k=>`<button class="nav-i ${S.tab===k?"on":""}" data-tab="${k}">${ic[k]}<span>${L.nav[k]}</span>${k==="pay"&&un?`<span class="cnt num">${un}</span>`:""}</button>`).join("")}
 function vApp(){const L=t(),st=S.setup;if(!tabs().includes(S.tab))S.tab=tabs()[0];
@@ -751,7 +751,7 @@ function vApp(){const L=t(),st=S.setup;if(!tabs().includes(S.tab))S.tab=tabs()[0
   <div class="main"><div class="topbar"><div><h1>${L.nav[S.tab]}</h1>${sub?`<div class="sub num">${sub}</div>`:""}</div>${clubSwitch()}<span class="grow"></span>${isCoach()?"":subBadge()}${netBadge()}${right}</div>
   ${S.mode==="live"&&!isCoach()&&subState().k==="trial"&&S.tab!=="billing"?`<div style="margin:12px 16px 0;padding:10px 14px;border-radius:14px;background:var(--sky-soft);color:var(--fg);display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:200px">🎁 ${L.trialBar.replace("{d}",subState().d)}</b><button class="btn btn-sm btn-p" data-act="go-bill">${L.trialGo}</button></div>`:""}
   ${S.mode==="demo"?`<div style="margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:#fff4d4;border:1.5px solid #f5c84c;color:#3b3220;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:200px">👀 ${L.demoBar}</b><button class="btn btn-sm btn-p" data-act="demo-login">🔑 ${L.demoLogin}</button><button class="btn btn-sm" data-act="demo-exit">${L.demoGo}</button></div>`:""}
-  <div class="content" id="content">${({billing:tBilling,dash:tDash,today:tToday,students:tStudents,pay:tPay,auto:tAuto,sessions:tSessions,coachs:tCoachs,leads:tLeads,stock:tStock,credits:tCred,settings:tSettings})[S.tab]()}</div></div>
+  <div class="content" id="content">${({billing:tBilling,dash:tDash,today:tToday,students:tStudents,pay:tPay,auto:tAuto,sessions:tSessions,coachs:tCoachs,leads:tLeads,stock:tStock,credits:tCred,expenses:tExp,settings:tSettings})[S.tab]()}</div></div>
   <nav class="tabbar">${navMobile()}</nav></div>`}
 
 function kpis(){const L=t(),act=S.data.members.filter(m=>!m.frozen),ok=act.filter(m=>stage(m)==="paid");
@@ -1395,6 +1395,26 @@ function perSummary(){const lg=S.lang==="fr"?"fr":S.lang==="en"?"en":"ar",Y=YR()
  ${ks.map(k=>`<tr><td><b>${X.per[k]||k+" mois"}</b></td><td class="num">${rows[k].n}</td><td class="num">${rows[k].p}</td><td class="num"><b>${f(rows[k].s)}</b> ${t().dh}</td></tr>`).join("")}
  <tr style="background:var(--surface2,#0001)"><td><b>${X.all}</b></td><td class="num"><b>${T.n}</b></td><td class="num"><b>${T.p}</b></td><td class="num" style="font-size:1.1em"><b>${f(T.s)}</b> ${t().dh}</td></tr></tbody></table></div></details>`}
 document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("[data-peropen]"))S.perOpen=e.target.open},true);
+/* ---- Dépenses (salaires coachs, loyer, matériel…) ---- */
+function EXS(){const st=SK();st.expenses=st.expenses||[];return st.expenses}
+function exT(){return {fr:{t:"Dépenses",add:"+ Ajouter une dépense",cat:"Type",coach:"Coach",amt:"Montant (DH)",date:"Date",note:"Note",save:"Enregistrer",cancel:"Annuler",del:"Supprimer",none:"Aucune dépense ce mois.",in:"Entrées du mois",out:"Dépenses du mois",net:"Bénéfice du mois",byCoach:"Payé aux coachs",month:"Mois",cats:{sal:"Salaire coach",rent:"Loyer",bill:"Eau / Électricité",mat:"Matériel",kit:"Achat tenues",other:"Autre"}},
+ ar:{t:"المصاريف",add:"+ زيد مصروف",cat:"النوع",coach:"الكوتش",amt:"المبلغ (درهم)",date:"التاريخ",note:"ملاحظة",save:"حفظ",cancel:"إلغاء",del:"مسح",none:"ما كاين حتى مصروف هاد الشهر.",in:"اللي دخل هاد الشهر",out:"المصاريف ديال الشهر",net:"الربح ديال الشهر",byCoach:"اللي تخلصو الكوتشات",month:"الشهر",cats:{sal:"خلصة الكوتش",rent:"الكرا",bill:"الما والضو",mat:"الماتيريال",kit:"شرا التونيات",other:"حاجة أخرى"}},
+ en:{t:"Expenses",add:"+ Add expense",cat:"Type",coach:"Coach",amt:"Amount (DH)",date:"Date",note:"Note",save:"Save",cancel:"Cancel",del:"Delete",none:"No expenses this month.",in:"Income this month",out:"Expenses this month",net:"Profit this month",byCoach:"Paid to coaches",month:"Month",cats:{sal:"Coach salary",rent:"Rent",bill:"Water / Power",mat:"Equipment",kit:"Kit purchase",other:"Other"}}}[S.lang==="fr"?"fr":S.lang==="en"?"en":"ar"]}
+function tExp(){const X=exT(),mo=S.expMonth||MONTH,ex=EXS().filter(e=>(e.date||"").slice(0,7)===mo).sort((a,b)=>b.date.localeCompare(a.date)),fm=n=>(+n||0).toLocaleString("fr-FR")+" DH";
+ const inc=S.data.payments.filter(p=>(p.date||"").slice(0,7)===mo).reduce((a,p)=>a+(+p.amount||0),0)+SK().moves.filter(m=>(m.date||"").slice(0,7)===mo).reduce((a,m)=>a+(+m.qty||0)*(+m.price||0),0),out=ex.reduce((a,e)=>a+(+e.amount||0),0);
+ const byC=S.data.coachs.map(c=>({c,v:ex.filter(e=>e.cat==="sal"&&e.coach===c.id).reduce((a,e)=>a+(+e.amount||0),0)})).filter(x=>x.v);
+ const months=[...new Set([MONTH,...EXS().map(e=>(e.date||"").slice(0,7))])].filter(Boolean).sort().reverse();
+ return `<div class="tools"><select id="ex-mo" aria-label="${X.month}">${months.map(m=>`<option value="${m}" ${m===mo?"selected":""}>${m.slice(5)}/${m.slice(0,4)}</option>`).join("")}</select><span class="spacer" style="flex:1"></span><button class="btn btn-p" data-ex="new">${X.add}</button></div>
+ <div class="kpis"><div class="kpi"><small>${X.in}</small><div class="num" style="color:var(--ok)">${fm(inc)}</div></div><div class="kpi"><small>${X.out}</small><div class="num" style="color:var(--bad)">${fm(out)}</div></div><div class="kpi"><small>${X.net}</small><div class="num" style="color:${inc-out>=0?"var(--ok)":"var(--bad)"}">${fm(inc-out)}</div></div></div>
+ ${byC.length?`<div class="panel" style="margin-bottom:16px"><h3>👟 ${X.byCoach}</h3>${byC.map(x=>`<div style="display:flex;gap:10px;padding:8px 16px;border-top:1px solid var(--line)"><b style="flex:1">${esc(x.c.name)}</b><b class="num">${fm(x.v)}</b></div>`).join("")}</div>`:""}
+ <div class="panel"><h3>💸 ${X.t} <span class="pill p-bad num">${ex.length}</span></h3>${ex.length?`<div class="tw"><table><thead><tr><th>${X.date}</th><th>${X.cat}</th><th>${X.note}</th><th>${X.amt}</th><th></th></tr></thead><tbody>${ex.map(e=>{const c=e.coach&&S.data.coachs.find(x=>x.id===e.coach);return `<tr><td class="num">${fmt(e.date)}</td><td><b>${X.cats[e.cat]||e.cat}</b>${c?` · ${esc(c.name)}`:""}</td><td>${esc(e.note||"")}</td><td class="num"><b>${fm(e.amount)}</b></td><td><button class="btn btn-sm" data-ex="del" data-id="${e.id}" aria-label="${X.del}">×</button></td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty">${X.none}</div>`}</div>`}
+function exNew(){const X=exT();skModal("💸 "+X.add.replace("+ ",""),`<div class="fld"><label>${X.cat}</label><select id="ex-c">${Object.entries(X.cats).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div>
+ <div class="fld" id="ex-cw"><label>${X.coach}</label><select id="ex-co">${S.data.coachs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div>
+ <div class="fld"><label>${X.amt}</label><input id="ex-a" type="number" inputmode="numeric" min="1"></div><div class="fld"><label>${X.date}</label><input id="ex-d" type="date" value="${TODAY}"></div>
+ <div class="fld full"><label>${X.note}</label><input id="ex-n"></div>`,ov=>{const g=k=>ov.querySelector("#ex-"+k).value,a=+g("a")||0;if(a<=0)return X.amt;const c=g("c");EXS().push({id:uid(),date:g("d")||TODAY,cat:c,coach:c==="sal"?g("co"):null,amount:a,note:g("n").trim()})});
+ const ov=document.getElementById("ov"),sel=ov.querySelector("#ex-c");sel.onchange=()=>{ov.querySelector("#ex-cw").style.visibility=sel.value==="sal"?"visible":"hidden"}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ex]");if(!b)return;if(b.dataset.ex==="new")exNew();else if(b.dataset.ex==="del"){const L=EXS(),i=L.findIndex(x=>x.id===b.dataset.id);if(i>=0&&confirm(exT().del+" ?")){L.splice(i,1);save();render()}}});
+document.addEventListener("change",e=>{if(e.target.id==="ex-mo"){S.expMonth=e.target.value;render()}});
 function waHelp(msg){return `https://wa.me/${SALAPRO_WA}?text=${encodeURIComponent(msg)}`}
 function vAuth(){const L=t(),up=AUTHMODE==="signup";
  if(AUTHMODE==="forgot"||AUTHMODE==="reset"){const fg=AUTHMODE==="forgot";return `<div class="auth"><form class="card" id="authF" novalidate>
