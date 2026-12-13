@@ -953,10 +953,11 @@ function openSession(id){const L=t();const s=S.data.sessions.find(x=>x.id===id)|
  const ov=modal(id?L.nav.sessions:L.addSess,`<div class="fld"><label for="m-day">${L.day}</label><select id="m-day">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}" ${s.day===d?"selected":""}>${L.days[d]}</option>`).join("")}</select></div>
  ${isSalle()&&!isCoach()?`<div class="fld"><label for="m-coach">${L.coachL}</label><select id="m-coach">${coachOpts(s.coach)}</select></div>`:""}
  <div class="fld"><label for="m-start">${L.start}</label><input id="m-start" type="time" value="${s.start}"></div><div class="fld"><label for="m-end">${L.end}</label><input id="m-end" type="time" value="${s.end}"></div>
- <div class="fld"><label for="m-sport">${L.sport}</label><select id="m-sport">${sportOpts(s.sport,true)}</select></div>
+ <div class="fld"><label for="m-sport">${L.sport}</label><select id="m-sport">${sportOpts(s.sport,true)}${isCoach()?"":Object.keys(GROUPS).map(g=>{const ks=Object.keys(SP).filter(k=>SP[k].group===g&&!SP[k].open&&!S.setup.sports.includes(k));return ks.length?`<optgroup label="➕ ${esc(L.spAdd)} · ${lab(GROUPS[g])}">${ks.map(k=>`<option value="${k}">${esc(lab(SP[k].name))}</option>`).join("")}</optgroup>`:""}).join("")}</select></div>
  <div class="fld full"><label>${L.catsL}</label><div id="m-cats">${catChecks(s.sport,sessCats(s))}</div><p class="note" style="margin:2px 0 0">${L.catsN}</p></div>`,
  (v,ov)=>{const ck=[...ov.querySelectorAll("#m-cats input:checked")].map(x=>+x.value);if(!ck.length){ov.querySelector("#m-err").textContent=L.catsL+" ?";return false}
   const d={day:+v("day"),start:v("start")||"18:00",end:v("end")||"19:00",coach:isCoach()?S.staffId:isSalle()?v("coach"):S.data.coachs[0].id,sport:v("sport"),cat:ck.length===1?ck[0]:-ck.reduce((a,k)=>a|(1<<k),0)};
+  if(d.sport&&!S.setup.sports.includes(d.sport))S.setup.sports.push(d.sport);
   if(id)Object.assign(S.data.sessions.find(x=>x.id===id),d);else S.data.sessions.push({id:uid(),...d})},id?["del-sess",id]:null);
  ov.querySelector("#m-sport").addEventListener("change",e=>{ov.querySelector("#m-cats").innerHTML=catChecks(e.target.value,[0])});}
 function openCoach(id){const L=t(),c=id?S.data.coachs.find(x=>x.id===id):null;
