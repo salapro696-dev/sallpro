@@ -1165,11 +1165,12 @@ function rowsNow(){const c=S.clubId,d=S.data,st=S.setup;
   leads:d.leads.map(l=>({id:l.id,club_id:c,name:l.name,phone:l.phone||null,sport:l.sport||null,stage:l.stage})),
   attendance:Object.entries(d.att||{}).filter(([k])=>d.sessions.some(x=>x.id===k.split("|")[1])).flatMap(([k,v])=>{const [day,sid]=k.split("|");return Object.entries(v).filter(([mid])=>d.members.some(m=>m.id===mid)).map(([mid,a])=>({id:a.id,club_id:c,session_id:sid,student_id:mid,day,status:a.s==="a"?"absent":"present"}))})};
  R.clubs[0].last_active_at=undefined;return R}
+const HS=x=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return "#"+(h2>>>0).toString(36)+(h1>>>0).toString(36)};
 const ORDER=["clubs","staff","students","sessions","payments","session_plans","leads","attendance"];
 const TBL=()=>ORDER.filter(x=>x!=="attendance"||S.hasAtt);
 function diff(){const R=rowsNow(),snap=S.snap||{},ops=[];
  (isCoach()?["students","sessions","session_plans",...(S.hasAtt?["attendance"]:[])]:TBL()).forEach(tb=>{const cur={};R[tb].forEach(r=>{cur[r.id]=JSON.stringify(r)});const old=snap[tb]||{};
-  const up=R[tb].filter(r=>old[r.id]!==cur[r.id]);const del=Object.keys(old).filter(id=>!(id in cur));
+  const up=R[tb].filter(r=>{const o=old[r.id];return o===undefined||(o[0]==="#"?o!==HS(cur[r.id]):o!==cur[r.id])});const del=Object.keys(old).filter(id=>!(id in cur));
   if(up.length)ops.push({tb,kind:"up",rows:up});if(del.length)ops.push({tb,kind:"del",ids:del});});
  return {ops,R}}
 function pendingCount(){if(S.mode!=="live"||!S.data)return 0;try{return diff().ops.reduce((a,o)=>a+(o.rows?o.rows.length:o.ids.length),0)}catch(e){return 0}}
@@ -1183,7 +1184,7 @@ async function flush(){if(FLUSHING||!sb||S.mode!=="live"||!S.clubId||!S.data||!n
    else if(o.tb==="payments")r=await sb.from("payments").upsert(o.rows,{onConflict:"id",ignoreDuplicates:true});
    else r=await sb.from(o.tb).upsert(o.rows,{onConflict:"id"});
    if(r.error)throw r.error;
-   S.snap[o.tb]=S.snap[o.tb]||{};o.rows.forEach(x=>{S.snap[o.tb][x.id]=JSON.stringify(x)});}
+   S.snap[o.tb]=S.snap[o.tb]||{};o.rows.forEach(x=>{S.snap[o.tb][x.id]=HS(JSON.stringify(x))});}
   for(const o of dels){const r=await sb.from(o.tb).delete().in("id",o.ids);if(r.error)throw r.error;o.ids.forEach(id=>delete S.snap[o.tb][id]);}
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   S.syncErr=null;if(before&&document.querySelector(".net"))render();
@@ -1214,7 +1215,7 @@ async function pull(){const c=S.clubId;
   sessions:(ses.data||[]).map(x=>({id:x.id,day:x.weekday,start:String(x.starts_at).slice(0,5),end:String(x.ends_at).slice(0,5),coach:x.coach_id,sport:x.sport,cat:x.category})),
   payments:(pay.data||[]).map(p=>({id:p.id,mid:p.student_id,type:p.type,date:p.paid_on,amount:p.amount,meth:p.method||"",part:!!p.partial,...(S.hasPm?{month:p.period_month||"",nm:+p.months||0}:(()=>{const o=((S.data&&S.data.payments)||[]).find(x=>x.id===p.id);return o?{month:o.month||"",nm:o.nm||0}:{}})())})),
   plans,att,leads:(ld.data||[]).map(l=>({id:l.id,name:l.name,phone:l.phone||"",sport:l.sport,stage:l.stage}))};
- S.snap={};const R=rowsNow();TBL().forEach(tb=>{S.snap[tb]={};R[tb].forEach(r=>{S.snap[tb][r.id]=JSON.stringify(r)})});
+ S.snap={};const R=rowsNow();TBL().forEach(tb=>{S.snap[tb]={};R[tb].forEach(r=>{S.snap[tb][r.id]=HS(JSON.stringify(r))})});
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ---- session start ---- */
@@ -1235,6 +1236,7 @@ function clubSwitch(){const cs=S.myClubs||[];if(S.mode!=="live"||cs.length<2)ret
 async function afterLogin(user){const same=S.uid===user.id;if(!same){S.setup=null;S.data=null;S.snap=null;S.clubId=null;S.role=null;S.staffId=null}
  S.uid=user.id;S.user=user.email;S.mode="live";
  if(!navigator.onLine&&same&&S.data&&S.clubId){save();render();return}
+ if(same&&S.data&&S.clubId&&S.snap){try{await flush()}catch(e){}}
  const r=await loadMyClubs(user.id);
  if(r.error)throw r.error;S.role=null;S.staffId=null;
  if(r.data&&r.data.length){const x=r.data.find(z=>z.club_id===S.lastClub)||r.data[0];S.clubId=x.club_id;S.role=x.role;S.staffId=x.id;await pull();if(!S.tab)S.tab="dash"}
@@ -1491,6 +1493,8 @@ async function liveRequest(){const L=t(),E=()=>document.getElementById("bill-err
  const ok=!locked();if(ok)S.tab="dash";save();render();toast(ok?L.actOk:L.reqSent)}
 
 addEventListener("online",()=>{if(S.mode==="live"){flush().then(()=>{if(S.clubId)pull().then(render).catch(()=>{})})}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&S.mode==="live"){clearTimeout(FT);flush()}});
+addEventListener("pagehide",()=>{if(S.mode==="live"){clearTimeout(FT);flush()}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.mode==="live"&&navigator.onLine&&S.clubId&&!pendingCount())pull().then(render).catch(()=>{})});
 
 /* ---------- actions ---------- */
