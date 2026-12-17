@@ -612,6 +612,12 @@ const expBar=kind=>`<div class="acts" style="margin:0 0 12px;flex-wrap:wrap"><bu
 function shrinkLogo(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=256,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let u=c.toDataURL("image/png");if(u.length>180000)u=c.toDataURL("image/jpeg",.85);ok(u)};im.onerror=ko;im.src=r.result};r.onerror=ko;r.readAsDataURL(file)})}
 function logoImg(sz){const l=S.setup&&S.setup.logo;return l?`<img src="${l}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain;border-radius:10px;background:#fff;padding:3px;flex:none">`:""}
 function shrinkPhoto(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),S2=240;c.width=S2;c.height=S2;const k=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,S2,S2);ok(c.toDataURL("image/jpeg",.72))};im.onerror=ko;im.src=r.result};r.onerror=ko;r.readAsDataURL(file)})}
+async function upPhoto(d){if(S.mode!=="live"||!sb||!S.clubId||!navigator.onLine||!/^data:image/.test(d||""))return null;
+ try{const b=await (await fetch(d)).blob(),path=S.clubId+"/"+uid()+".jpg";const r=await sb.storage.from("photos").upload(path,b,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false});
+  if(r.error){NOSTORE=1;return null}return sb.storage.from("photos").getPublicUrl(path).data.publicUrl}catch(e){return null}}
+let MIG=false,NOSTORE=0;async function migPhotos(){if(MIG||NOSTORE||S.mode!=="live"||!S.data)return;MIG=true;let n=0;
+ try{for(const m of S.data.members.filter(x=>/^data:image/.test(x.photo||"")).slice(0,40)){const u=await upPhoto(m.photo);if(!u)break;const cur=S.data.members.find(x=>x.id===m.id);if(cur&&cur.photo===m.photo){cur.photo=u;n++}}}
+ finally{MIG=false;if(n)save()}}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function fitTxt(c,t,max){if(c.measureText(t).width<=max)return t;while(t.length>1&&c.measureText(t+"…").width>max)t=t.slice(0,-1);return t+"…"}
 async function cardPNG(m){const W=1012,H=638,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d"),sp=SP[m.sport]||{};
@@ -623,7 +629,7 @@ async function cardPNG(m){const W=1012,H=638,cv=document.createElement("canvas")
  c.fillStyle="#fff";c.font="800 44px "+F;c.textBaseline="middle";c.fillText(fitTxt(c,S.setup.club||"",600-lx),lx,60);
  c.font="600 26px "+F;c.textAlign="right";c.fillText("Carte d'adhérent · بطاقة المنخرط",W-44,60);c.textAlign="left";
  const px=44,py=160,pw=270,ph=330;c.fillStyle="#e3f6ee";rr(c,px,py,pw,ph,24);c.fill();
- if(m.photo){await new Promise(ok=>{const im=new Image();im.onload=()=>{c.save();rr(c,px,py,pw,ph,24);c.clip();const k=Math.max(pw/im.width,ph/im.height),w=im.width*k,h=im.height*k;c.drawImage(im,px+(pw-w)/2,py+(ph-h)/2,w,h);c.restore();ok()};im.onerror=ok;im.src=m.photo})}
+ if(m.photo){await new Promise(ok=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{c.save();rr(c,px,py,pw,ph,24);c.clip();const k=Math.max(pw/im.width,ph/im.height),w=im.width*k,h=im.height*k;c.drawImage(im,px+(pw-w)/2,py+(ph-h)/2,w,h);c.restore();ok()};im.onerror=ok;im.src=m.photo})}
  else{c.fillStyle="#0a7350";c.font="800 96px "+F;c.textAlign="center";c.fillText(ini(m.name),px+pw/2,py+ph/2);c.textAlign="left"}
  const tx=360;let y=190;c.fillStyle="#0b2530";c.font="800 50px "+F;c.fillText(fitTxt(c,m.name,W-tx-44),tx,y);y+=70;
  const line=(k,v)=>{c.font="600 26px "+F;c.fillStyle="#6b8696";c.fillText(k,tx,y);const kw=c.measureText(k+"  ").width;c.font="700 32px "+F;c.fillStyle="#0b2530";c.fillText(fitTxt(c,v,W-tx-44-kw),tx+kw,y);y+=56};
@@ -939,7 +945,7 @@ function openStudent(id){const L=t();const m=S.data.members.find(x=>x.id===id)||
   const d={x:xRead(ov,m),name:v("name"),photo:PHOTO,birth:v("birth")||"",parent:v("parent"),phone:v("phone"),coach:isCoach()?S.staffId:isSalle()?v("coach"):S.data.coachs[0].id,sport:v("sport"),cat:+v("cat")||0,belt:+(v("belt")||0),pos:+(v("pos")||0),weight:+(v("weight")||0),formule:+(v("formule")||0),per:+(v("per")||0),fee:+v("fee")||0,joined:v("joined")||m.joined||TODAY,ins:v("insp")?plusYear(v("insp")):"",reg:v("regp")?plusYear(v("regp")):""};
   const nid=id||uid();if(id)Object.assign(S.data.members.find(x=>x.id===id),d);else S.data.members.unshift({id:nid,frozen:false,joined:TODAY,...d});kitSave(ov,nid)},id?["del-st",id]:null);
  PHOTO=m.photo||"";const phBox=ov.querySelector("#m-ph"),phDel=ov.querySelector("#m-phdel");
- const onPh=async e=>{const f=e.target.files[0];if(!f)return;try{PHOTO=await shrinkPhoto(f);phBox.innerHTML=avH({photo:PHOTO,name:""},64);phDel.style.display=""}catch(err){alert("Photo illisible")}};ov.querySelector("#m-photo").addEventListener("change",onPh);ov.querySelector("#m-photo2").addEventListener("change",onPh);
+ const onPh=async e=>{const f=e.target.files[0];if(!f)return;try{PHOTO=await shrinkPhoto(f);phBox.innerHTML=avH({photo:PHOTO,name:""},64);phDel.style.display="";const d0=PHOTO,u=await upPhoto(d0);if(u&&PHOTO===d0)PHOTO=u}catch(err){alert("Photo illisible")}};ov.querySelector("#m-photo").addEventListener("change",onPh);ov.querySelector("#m-photo2").addEventListener("change",onPh);
  phDel.addEventListener("click",()=>{PHOTO="";phBox.innerHTML=avH({name:ov.querySelector("#m-name").value||"?"},64);phDel.style.display="none"});
  const syncAge=(pick)=>{const b=ov.querySelector("#m-birth").value,a=ageOf(b);ov.querySelector("#m-age").textContent=a!=null?"· "+a+" "+L.yrs:"";
   if(!pick)return;const k=autoCat(ov.querySelector("#m-sport").value,b),sel=ov.querySelector("#m-cat");if(k!=null&&sel){sel.value=String(k);ov.querySelector("#m-autocat").style.display="block"}};
@@ -1248,7 +1254,7 @@ async function afterLogin(user){const same=S.uid===user.id;if(!same){S.setup=nul
  if(r.error)throw r.error;S.role=null;S.staffId=null;
  if(r.data&&r.data.length){const x=r.data.find(z=>z.club_id===S.lastClub)||r.data[0];S.clubId=x.club_id;S.role=x.role;S.staffId=x.id;await pull();if(!S.tab)S.tab="dash"}
  else{S.clubId=null;S.setup=null;S.data=null;S.ob=S.ob&&S.ob.step?S.ob:{step:1,role:"salle",sports:[]}}
- save();render()}
+ save();render();migPhotos()}
 async function liveOnboard(){const o=S.ob;const L=t();
  const err=m=>{const e=document.getElementById("ob3-err");if(e)e.textContent=m};
  if(!navigator.onLine){err(L.noNet);return}
@@ -1502,7 +1508,7 @@ async function liveRequest(){const L=t(),E=()=>document.getElementById("bill-err
 addEventListener("online",()=>{if(S.mode==="live"){flush().then(()=>{if(S.clubId)pull().then(render).catch(()=>{})})}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&S.mode==="live"){clearTimeout(FT);flush()}});
 addEventListener("pagehide",()=>{if(S.mode==="live"){clearTimeout(FT);flush()}});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.mode==="live"&&navigator.onLine&&S.clubId&&!pendingCount()&&Date.now()-(S.pullAt||0)>3e5){S.pullAt=Date.now();pull().then(render).catch(()=>{})}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.mode==="live"&&navigator.onLine&&S.clubId&&!pendingCount()&&Date.now()-(S.pullAt||0)>3e5){S.pullAt=Date.now();pull().then(()=>{render();migPhotos()}).catch(()=>{})}});
 
 /* ---------- actions ---------- */
 function pay(id){const m=S.data.members.find(x=>x.id===id);if(!m||stage(m)==="paid")return;S.data.payments.push({id:uid(),mid:id,date:TODAY,amount:m.fee});m.frozen=false;save();render();toast(t().paidT+fmt(dueOf(m)))}
