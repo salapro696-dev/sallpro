@@ -1193,15 +1193,22 @@ async function flush(){if(FLUSHING||!sb||S.mode!=="live"||!S.clubId||!S.data||!n
 /* ---- table rows -> local state ---- */
 async function pull(){const c=S.clubId;
  try{const pb=await sb.from("students").select("birth_date").limit(1);S.hasBD=!pb.error}catch(e){S.hasBD=false}
- try{const pp=await sb.from("students").select("photo").limit(1);S.hasPh=!pp.error}catch(e){S.hasPh=false}
+ try{const pp=await sb.from("students").select("photo").eq("id","00000000-0000-0000-0000-000000000000");S.hasPh=!pp.error}catch(e){S.hasPh=false}
  try{const pa=await sb.from("attendance").select("id").limit(1);S.hasAtt=!pa.error}catch(e){S.hasAtt=false}
  try{const px=await sb.from("payments").select("method,partial").limit(1);S.hasPx=!px.error}catch(e){S.hasPx=false}
+ try{const pt=await sb.from("students").select("ptoken").eq("id","00000000-0000-0000-0000-000000000000");S.hasPt=!pt.error}catch(e){S.hasPt=false}
  try{const pr=await sb.from("students").select("period").limit(1);S.hasPer=!pr.error}catch(e){S.hasPer=false}
  try{const px2=await sb.from("students").select("extra").limit(1);S.hasX=!px2.error}catch(e){S.hasX=false}
  try{const pm=await sb.from("payments").select("period_month,months").limit(1);S.hasPm=!pm.error}catch(e){S.hasPm=false}
  const q=tb=>sb.from(tb).select("*").eq("club_id",c);
- const [cl,st,stu,ses,pay,pl,ld,req]=await Promise.all([sb.from("clubs").select("*").eq("id",c).single(),q("staff"),q("students"),q("sessions"),q("payments"),q("session_plans"),q("leads"),sb.from("activation_requests").select("*").eq("club_id",c).eq("status","pending").order("created_at",{ascending:false}).limit(1)]);
+ const SCOLS="id,club_id,coach_id,name,phone,parent_phone,sport,category,belt,position,weight,formula,fee,insurance_until,membership_until,frozen,joined_on"+(S.hasBD?",birth_date":"")+(S.hasPer?",period":"")+(S.hasX?",extra":"")+(S.hasPt?",ptoken":"");
+ const [cl,st,stu,ses,pay,pl,ld,req]=await Promise.all([sb.from("clubs").select("*").eq("id",c).single(),q("staff"),sb.from("students").select(SCOLS).eq("club_id",c),q("sessions"),q("payments"),q("session_plans"),q("leads"),sb.from("activation_requests").select("*").eq("club_id",c).eq("status","pending").order("created_at",{ascending:false}).limit(1)]);
  for(const r of [cl,st,stu,ses,pay,pl,ld]) if(r.error)throw r.error;
+ const oldPh={};((S.phClub===c&&S.data&&S.data.members)||[]).forEach(m=>{if(m.photo)oldPh[m.id]=m.photo});
+ if(S.hasPh){const full=!S.phAt||S.phClub!==c||Date.now()-S.phAt>864e5;const ids=(stu.data||[]).map(m=>m.id).filter(id=>full||!(id in oldPh));
+  if(full)Object.keys(oldPh).forEach(k=>delete oldPh[k]);
+  for(let i=0;i<ids.length;i+=40){const rp=await sb.from("students").select("id,photo").in("id",ids.slice(i,i+40)).not("photo","is",null);if(rp.error)throw rp.error;(rp.data||[]).forEach(x=>{if(x.photo)oldPh[x.id]=x.photo})}
+  if(full){S.phAt=Date.now();S.phClub=c}}
  let attRows=[];if(S.hasAtt){const since=new Date(Date.now()-120*864e5).toISOString().slice(0,10);try{const ra=await q("attendance").gte("day",since);if(!ra.error)attRows=ra.data||[]}catch(e){console.warn(e)}}
  const att={};attRows.forEach(a=>{const key=a.day+"|"+a.session_id;(att[key]=att[key]||{})[a.student_id]={id:a.id,s:a.status==="absent"?"a":"p"}});
  const k=cl.data,me=(st.data||[]).find(x=>x.user_id===S.uid);
@@ -1211,7 +1218,7 @@ async function pull(){const c=S.clubId;
   request:(req.data&&req.data[0])?{status:"pending",plan:req.data[0].plan,per:req.data[0].period==="year"?"y":"m",amount:req.data[0].amount,method:req.data[0].method==="virement"?"vir":"cash",date:req.data[0].created_at.slice(0,10),receipt:prevReq&&prevReq.receipt||null}:null};
  const plans={};(pl.data||[]).sort((a,b)=>a.position-b.position).forEach(p=>{const key=p.day+"|"+p.session_id;(plans[key]=plans[key]||[]).push({id:p.id,t:p.label,done:p.done})});
  S.data={coachs:(st.data||[]).map(x=>({id:x.id,name:x.name,sport:x.sport,owner:x.role==="owner",login:!!x.user_id,tel:x.phone||""})),
-  members:(stu.data||[]).map(m=>({id:m.id,x:S.hasX?(m.extra||{}):(((S.data&&S.data.members||[]).find(o=>o.id===m.id)||{}).x||{}),name:m.name,birth:m.birth_date||"",photo:m.photo||"",phone:m.phone||"",parent:m.parent_phone||"",coach:m.coach_id,sport:m.sport,cat:m.category,belt:m.belt,pos:m.position,weight:m.weight,formule:m.formula,per:S.hasPer?(+m.period||0):((S.data&&S.data.members||[]).find(x=>x.id===m.id)?.per||0),fee:m.fee,ins:m.insurance_until||"",reg:m.membership_until||"",frozen:m.frozen,joined:m.joined_on,ptoken:m.ptoken||""})),
+  members:(stu.data||[]).map(m=>({id:m.id,x:S.hasX?(m.extra||{}):(((S.data&&S.data.members||[]).find(o=>o.id===m.id)||{}).x||{}),name:m.name,birth:m.birth_date||"",photo:oldPh[m.id]||"",phone:m.phone||"",parent:m.parent_phone||"",coach:m.coach_id,sport:m.sport,cat:m.category,belt:m.belt,pos:m.position,weight:m.weight,formule:m.formula,per:S.hasPer?(+m.period||0):((S.data&&S.data.members||[]).find(x=>x.id===m.id)?.per||0),fee:m.fee,ins:m.insurance_until||"",reg:m.membership_until||"",frozen:m.frozen,joined:m.joined_on,ptoken:m.ptoken||""})),
   sessions:(ses.data||[]).map(x=>({id:x.id,day:x.weekday,start:String(x.starts_at).slice(0,5),end:String(x.ends_at).slice(0,5),coach:x.coach_id,sport:x.sport,cat:x.category})),
   payments:(pay.data||[]).map(p=>({id:p.id,mid:p.student_id,type:p.type,date:p.paid_on,amount:p.amount,meth:p.method||"",part:!!p.partial,...(S.hasPm?{month:p.period_month||"",nm:+p.months||0}:(()=>{const o=((S.data&&S.data.payments)||[]).find(x=>x.id===p.id);return o?{month:o.month||"",nm:o.nm||0}:{}})())})),
   plans,att,leads:(ld.data||[]).map(l=>({id:l.id,name:l.name,phone:l.phone||"",sport:l.sport,stage:l.stage}))};
@@ -1495,7 +1502,7 @@ async function liveRequest(){const L=t(),E=()=>document.getElementById("bill-err
 addEventListener("online",()=>{if(S.mode==="live"){flush().then(()=>{if(S.clubId)pull().then(render).catch(()=>{})})}});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&S.mode==="live"){clearTimeout(FT);flush()}});
 addEventListener("pagehide",()=>{if(S.mode==="live"){clearTimeout(FT);flush()}});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.mode==="live"&&navigator.onLine&&S.clubId&&!pendingCount())pull().then(render).catch(()=>{})});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.mode==="live"&&navigator.onLine&&S.clubId&&!pendingCount()&&Date.now()-(S.pullAt||0)>3e5){S.pullAt=Date.now();pull().then(render).catch(()=>{})}});
 
 /* ---------- actions ---------- */
 function pay(id){const m=S.data.members.find(x=>x.id===id);if(!m||stage(m)==="paid")return;S.data.payments.push({id:uid(),mid:id,date:TODAY,amount:m.fee});m.frozen=false;save();render();toast(t().paidT+fmt(dueOf(m)))}
