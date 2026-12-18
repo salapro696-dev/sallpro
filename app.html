@@ -505,7 +505,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return
 let S0=load();(S0&&S0.setup&&S0.setup.sports||[]).forEach(k=>{if(String(k).startsWith('c:'))regCustom(k)});(S0&&S0.customs||[]).forEach(c=>{SP[c.k]={ic:"🏅",group:"custom",name:{fr:c.name,ar:c.name,en:c.name},kind:"level",cats:AGE,custom:true}});
 let S=S0||{lang:"fr",theme:"auto",user:null,setup:null,data:null,tab:"today",ob:{step:1,role:"salle",sports:[]}};
 let UNLOCK=false,PINBUF="";
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};if(S.mode==="live")queueFlush()};
+const save=()=>{if(S.mode==="live")S.editAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};if(S.mode==="live")queueFlush()};
 const t=()=>T[S.lang];
 const lab=o=>o?(o[S.lang]||o.fr):"";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1249,7 +1249,7 @@ function clubSwitch(){const cs=S.myClubs||[];if(S.mode!=="live"||cs.length<2)ret
 async function afterLogin(user){const same=S.uid===user.id;if(!same){S.setup=null;S.data=null;S.snap=null;S.clubId=null;S.role=null;S.staffId=null}
  S.uid=user.id;S.user=user.email;S.mode="live";
  if(!navigator.onLine&&same&&S.data&&S.clubId){save();render();return}
- if(same&&S.data&&S.clubId&&S.snap){try{await flush()}catch(e){}}
+ if(same&&S.data&&S.clubId&&S.snap&&S.editAt&&Date.now()-S.editAt<36e5){try{await flush()}catch(e){}}
  const r=await loadMyClubs(user.id);
  if(r.error)throw r.error;S.role=null;S.staffId=null;
  if(r.data&&r.data.length){const x=r.data.find(z=>z.club_id===S.lastClub)||r.data[0];S.clubId=x.club_id;S.role=x.role;S.staffId=x.id;await pull();if(!S.tab)S.tab="dash"}
