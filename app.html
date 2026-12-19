@@ -562,11 +562,11 @@ const methName=k=>{const x=METH.find(y=>y[0]===k);return x?lab(x[1]):""};
 const nMonths=m=>SP[m.sport]?.kind==="plan"?([1,3,12,6,2,1,11][m.formule||0]||1):(PERM[m.per||0]||1),isSeance=m=>SP[m.sport]?.kind==="plan"?+m.formule===5:+m.per===5,perKey=m=>isSeance(m)?"s":nMonths(m),isSaison=m=>SP[m.sport]?.kind==="plan"?+m.formule===6:+m.per===6,sMonths=f=>{const y=+f.slice(0,4),mo=+f.slice(5);return (mo<=7?y:y+1)*12+8-(y*12+mo)};
 const ymAdd=(ym,k)=>{let [y,mo]=ym.split("-").map(Number);mo+=k;y+=Math.floor((mo-1)/12);mo=((mo-1)%12+12)%12+1;return y+"-"+String(mo).padStart(2,"0")};
 const covEnd=m=>{let e=null;S.data.payments.forEach(p=>{if(p.mid===m.id&&(p.type||"cot")==="cot"&&!p.part&&p.month){const x=ymAdd(p.month,+p.nm||nMonths(m));if(!e||x>e)e=x}});return e};
-const monthPaid=(m,ym)=>S.data.payments.some(p=>{if(p.mid!==m.id||(p.type||"cot")!=="cot"||p.part)return false;const f=p.month||p.date.slice(0,7),n=+p.nm||nMonths(m);return ym>=f&&ym<ymAdd(f,n)});
+const monthPaid=(m,ym)=>S.data.payments.some(p=>{if(p.mid!==m.id||(p.type||"cot")!=="cot"||p.part)return false;const f=p.month||p.date.slice(0,7),n=isSaison(m)?sMonths(f):(+p.nm||nMonths(m));return ym>=f&&ym<ymAdd(f,n)});
 const anchD=(ym,D)=>{const [y,mo]=ym.split("-").map(Number),last=new Date(y,mo,0).getDate();return ym+"-"+String(Math.min(D,last)).padStart(2,"0")};
 const dueOf=m=>{const ps=S.data.payments.filter(p=>p.mid===m.id&&(p.type||"cot")==="cot"&&!p.part).sort((a,b)=>a.date.localeCompare(b.date));
  const j=m.joined||(ps[0]&&ps[0].date)||TODAY,D=+j.slice(8,10)||1;if(!ps.length)return j;let due=j;const k=nMonths(m);
- ps.forEach(p=>{const n=+p.nm||k;if(p.month&&isSaison(m)){due=ymAdd(p.month,+p.nm||sMonths(p.month))+"-01";return}if(p.month){due=anchD(ymAdd(p.month,n),D);return}
+ ps.forEach(p=>{const n=+p.nm||k;if(isSaison(m)){const f=p.month||p.date.slice(0,7);due=ymAdd(f,sMonths(f))+"-01";return}if(p.month){due=anchD(ymAdd(p.month,n),D);return}
   const nxt=anchD(ymAdd(due.slice(0,7),n),D);due=p.date<nxt?nxt:anchD(ymAdd(p.date.slice(0,7),n),D)});
  return due};
 function monthGrid(m){const L=t(),y0=+season().slice(0,4),cur=TODAY.slice(0,7),j=(m.joined||TODAY).slice(0,7);
