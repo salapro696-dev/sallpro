@@ -319,6 +319,18 @@ const POS={
  rugby:P([["Avant","مهاجم أمامي","Forward"],["Demi","نصف","Half-back"],["Trois-quarts","خلفي","Back"]])
 };
 /* [key, icon, group, fr, ar, en, kind, cats, pos] */
+
+/* Dates toujours en JJ/MM/AAAA (le champ date natif suit la langue du téléphone et peut afficher MM/JJ) */
+(function(){const D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+ const toIso=t=>{const m=String(t||"").trim().match(/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{4})$/);if(!m)return "";const d=+m[1],mo=+m[2],y=+m[3];if(mo<1||mo>12||d<1||d>31||y<1900||y>2100)return "";const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCMonth()!==mo-1)return "";return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0")};
+ const toFr=v=>{const m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:""};
+ function conv(el){if(el.dataset.frd)return;el.dataset.frd="1";const iso=el.getAttribute("value")||D.get.call(el)||"";el.type="text";el.inputMode="numeric";el.autocomplete="off";el.maxLength=10;el.placeholder="ex : 13/07/2002";
+  Object.defineProperty(el,"value",{configurable:true,get(){return toIso(D.get.call(el))},set(v){D.set.call(el,toFr(v))}});D.set.call(el,toFr(iso));
+  el.addEventListener("input",e=>{if(e.inputType&&e.inputType.startsWith("delete"))return;let t=D.get.call(el).replace(/[^\d]/g,"").slice(0,8);let o=t.slice(0,2);if(t.length>2)o+="/"+t.slice(2,4);if(t.length>4)o+="/"+t.slice(4);if(t.length===2||t.length===4)o+="/";D.set.call(el,o)});
+  el.addEventListener("blur",()=>{const txt=D.get.call(el);el.style.borderColor=txt&&!toIso(txt)?"var(--bad,#d33)":""})}
+ const scan=r=>{if(r.querySelectorAll)r.querySelectorAll('input[type="date"]').forEach(conv)};
+ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches&&n.matches('input[type="date"]'))conv(n);scan(n)}}))).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener("DOMContentLoaded",()=>scan(document))})();
 const SPORT_LIST=[
  ["tkd","🥋","mart","Taekwondo","تايكواندو","Taekwondo","belt",AGE],
  ["karate","🥋","mart","Karaté","كاراتيه","Karate","belt",AGE],
@@ -1059,7 +1071,7 @@ function openPay(id){const L=t(),m=S.data.members.find(x=>x.id===id);if(!m)retur
   ${row("cot",nMonths(m)>1?L.cotP+" · "+(PERW[S.lang]||PERW.fr)[nMonths(m)]:L.cotL,(stage(m)==="paid"?L.paidS:L.due+" : "+fmt(dueOf(m)))+(resteOf(m)?" · "+L.resteL+" "+resteOf(m)+" "+L.dh:""),resteOf(m)||m.fee,stage(m)!=="paid")}
   ${row("ins",L.insL,m.ins?L.ins+" : "+fmt(m.ins):"—",S.setup.insFee,insDue&&insDue[0]!=="p-ok")}
   ${row("reg",L.regL,m.reg?L.reg+" : "+fmt(m.reg):"—",S.setup.regFee,regDue)}</div>
-  ${(()=>{const cur=TODAY.slice(0,7),def0=dueOf(m).slice(0,7),opts=Array.from({length:16},(_,i)=>ymAdd(cur,i-3)),def=opts.includes(def0)?def0:cur,k=nMonths(m),mx=k>1?Math.max(1,Math.floor(12/k)):12,rs=resteOf(m)>0;
+  ${(()=>{const cur=TODAY.slice(0,7),def0=dueOf(m).slice(0,7),bk=Math.max(3,(+cur.slice(5)+3)%12),opts=Array.from({length:bk+13},(_,i)=>ymAdd(cur,i-bk)),def=opts.includes(def0)?def0:cur,k=nMonths(m),mx=k>1?Math.max(1,Math.floor(12/k)):12,rs=resteOf(m)>0;
    return `<div class="full" id="pp-mrow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><label for="pp-month" style="font-weight:700">${L.monthL}</label><select id="pp-month" style="flex:1;min-width:150px">${opts.map(o=>`<option value="${o}" ${o===def?"selected":""}>${L.months[+o.slice(5)-1]} ${o.slice(0,4)}${monthPaid(m,o)?" ✓":""}</option>`).join("")}</select>${rs?"":`<label for="pp-n" style="font-weight:700">×</label><select id="pp-n">${Array.from({length:mx},(_,i)=>`<option value="${i+1}">${(i+1)*k} ${L.mo}</option>`).join("")}</select>`}<span class="note" id="pp-cov" style="flex-basis:100%"></span></div>`})()}
   <p class="note full" id="pp-part" style="margin:8px 0 0;color:var(--warn);font-weight:700"></p>
   <div class="fld full" style="margin-top:8px"><label for="pp-meth">${L.methL}</label><div class="seg" id="pp-meth">${METH.map((x,i)=>`<button type="button" data-meth="${x[0]}" class="${i===0?"on":""}">${lab(x[1])}</button>`).join("")}</div></div>`,
