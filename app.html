@@ -1515,7 +1515,7 @@ async function authSubmit(){const L=t(),out=document.getElementById("au-err");
  try{if(AUTHMODE==="signup"){const r=await sb.auth.signUp({email:em,password:pw});if(r.error)throw r.error;window.px&&px("CompleteRegistration",{content_name:"SallPro"});
     if(!r.data.session){AUTHMODE="signin";render();const o=document.getElementById("au-err");o.style.color="var(--ok)";o.textContent=L.checkMail;return}
     await afterLogin(r.data.user)}
-  else{const r=await sb.auth.signInWithPassword({email:em,password:pw});if(r.error){out.style.color="";out.textContent=/invalid/i.test(r.error.message)?L.badCreds:r.error.message;return}
+  else{let r=await sb.auth.signInWithPassword({email:em,password:pw});const pw2=pw.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).trim();if(r.error&&pw2!==pw&&pw2.length>=6)r=await sb.auth.signInWithPassword({email:em,password:pw2});if(r.error){out.style.color="";out.textContent=/invalid/i.test(r.error.message)?L.badCreds:r.error.message;return}
     await afterLogin(r.data.user)}}
  catch(e){out.style.color="";const m=String(e.message||e);out.textContent=/rate limit/i.test(m)?L.errRate:/already registered|already exists/i.test(m)?L.errExists:/invalid/i.test(m)?L.errTel:m}}
 
